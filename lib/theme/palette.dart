@@ -264,10 +264,11 @@ abstract final class T {
     height: 1.25,
   );
   static const label = TextStyle(
+    letterSpacing: 0,
     fontSize: 15,
     fontWeight: FontWeight.w600,
     height: 1.3,
   );
-  static const body = TextStyle(fontSize: 15, height: 1.4);
-  static const small = TextStyle(fontSize: 13, height: 1.35);
+  static const body = TextStyle(letterSpacing: 0, fontSize: 15, height: 1.4);
+  static const small = TextStyle(letterSpacing: 0, fontSize: 13, height: 1.35);
 }

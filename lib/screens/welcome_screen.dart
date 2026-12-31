@@ -61,7 +61,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Learn how money works, one quest at a time.',
+                    'Learn how money works,\none quest at a time.',
                     textAlign: TextAlign.center,
                     style: T.body.copyWith(fontSize: 17, color: pal.muted),
                   ),
