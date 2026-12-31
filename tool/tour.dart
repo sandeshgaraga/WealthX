@@ -2,6 +2,8 @@
 /// flutter run -t tool/tour.dart
 library;
 
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:money_quest/data/sample_data.dart';
 import 'package:money_quest/main.dart';
@@ -14,6 +16,18 @@ import 'package:money_quest/screens/shell.dart';
 import 'package:money_quest/screens/sort_screen.dart';
 import 'package:money_quest/services/game_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// tool/photographer.py listens here and answers once it has the photo
+Future<void> _tell(String name) async {
+  try {
+    final request = await HttpClient().getUrl(
+      Uri.parse('http://127.0.0.1:8099/$name'),
+    );
+    await (await request.close()).drain<void>();
+  } on Exception catch (e) {
+    debugPrint('$name: $e');
+  }
+}
 
 NavigatorState get _navigator {
   NavigatorState? found;
@@ -37,8 +51,7 @@ Future<void> main() async {
   runApp(MoneyQuestApp(game: game));
   Future<void> photo(String name) async {
     await Future<void>.delayed(const Duration(seconds: 3));
-    debugPrint('SHOT $name');
-    await Future<void>.delayed(const Duration(seconds: 7));
+    await _tell(name);
   }
 
   await Future<void>.delayed(const Duration(seconds: 5));
@@ -80,5 +93,5 @@ Future<void> main() async {
   game.setAppearance(AppearanceMode.dark);
   await show('15-dark-learn', const Shell());
   await show('16-dark-me', const Shell(initialTab: 4));
-  debugPrint('TOUR DONE');
+  await _tell('done');
 }

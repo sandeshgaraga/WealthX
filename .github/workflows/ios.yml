@@ -1,6 +1,6 @@
 # Builds the iPhone app on GitHub's Macs and photographs it in the iOS
 # simulator. Runs when started by hand from the Actions tab, or when a commit
-# message contains [ios]. Each set of photos replaces the last one on its
+# message contains [ios], or [photos] for the photos alone. Each set of photos replaces the last one on its
 # ios-screenshots-iphone or ios-screenshots-ipad branch.
 name: iPhone build
 on:
@@ -21,7 +21,7 @@ jobs:
       - run: flutter build ios --release --no-codesign
   photos:
     name: Photos (${{ matrix.name }})
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]') || contains(github.event.head_commit.message, '[photos]')
     runs-on: macos-26
     timeout-minutes: 30
     permissions:
@@ -47,19 +47,9 @@ jobs:
           mkdir shots
           xcrun simctl bootstatus "$SIM" -b
           xcrun simctl install "$SIM" build/ios/iphonesimulator/Runner.app
-          (xcrun simctl launch --console-pty "$SIM" com.example.moneyQuest > shots/log.txt 2>&1 &)
-          # The tour prints SHOT <name> once a page has settled, and DONE at the end
-          taken=0
-          for i in $(seq 1 400); do
-            count=$(grep -c 'SHOT ' shots/log.txt || true)
-            if [ "$count" -gt "$taken" ]; then
-              name=$(grep -o 'SHOT [a-z0-9-]*' shots/log.txt | tail -1 | cut -d' ' -f2)
-              xcrun simctl io "$SIM" screenshot --type=jpeg "shots/$name.jpg"
-              taken=$count
-            fi
-            grep -q 'TOUR DONE' shots/log.txt && break
-            sleep 1
-          done
+          (sleep 3; xcrun simctl launch "$SIM" com.example.moneyQuest) &
+          python3 tool/photographer.py "$SIM" shots 420 | tee shots/log.txt
+          xcrun simctl spawn "$SIM" log show --last 10m --predicate 'process == "Runner"' --style compact 2>/dev/null | grep -iE 'flutter|error|exception' | tail -200 > shots/app.txt || true
           ls shots
       - name: Put them on the ios-screenshots branch
         if: always()
