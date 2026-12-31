@@ -340,12 +340,16 @@ class GlassTabScaffold extends StatelessWidget {
       return CNTabScaffold(
         items: [
           for (final tab in tabs)
-            CNTabBarItem(label: tab.label, icon: CNSymbol(tab.symbol)),
+            CNTabBarItem(
+              label: tab.label,
+              icon: CNSymbol(tab.symbol, size: 18),
+            ),
         ],
         currentIndex: index,
         onTap: onTap,
         tint: pal.accent,
-        bottomScrollEdgeEffect: true,
+        // The page background is already behind this
+        backgroundColor: const Color(0x00000000),
         body: body,
       );
     }
