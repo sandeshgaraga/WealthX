@@ -30,8 +30,8 @@ body{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:1
 #dock .icon{position:relative}#dock .icon span{margin:0}#dock .icon b{display:none}
 .pad #dock{left:50%;right:auto;width:220px;margin-left:-110px}
 #status{position:absolute;left:0;right:0;top:0;height:var(--top);pointer-events:none;color:var(--ink);font-weight:600;z-index:5;transition:color .25s}
-#status time{position:absolute;left:0;width:calc(50% - 63px);top:21px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;padding-left:12px}
-#signal{position:absolute;right:0;width:calc(50% - 63px);top:24px;display:flex;justify-content:center;padding-right:10px}
+#status time{position:absolute;left:0;width:calc(50% - 63px);top:23px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums;padding-left:12px}
+#signal{position:absolute;right:0;width:calc(50% - 63px);top:26px;display:flex;justify-content:center;padding-right:10px}
 #island{position:absolute;left:50%;top:14px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000}
 .wide #island{left:14px;top:50%;width:37px;height:126px;margin:-63px 0 0}.wide #status{height:100%}.wide:not(.pad) #status time,.wide:not(.pad) #signal{display:none}
 .pad #island{display:none}.pad #status time{top:5px;left:22px;width:auto;font-size:13px;padding:0}.pad #signal{top:6px;right:18px;width:auto;padding:0}
@@ -40,16 +40,16 @@ body{overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:1
 #grab.off{pointer-events:none}#grab.off i{opacity:0}
 #sleep{position:absolute;inset:0;background:#000;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}#sleep.on{opacity:1;pointer-events:auto}
 #note{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);background:#1d1d1fee;color:#fff;border-radius:99px;padding:9px 16px;opacity:0;pointer-events:none;transition:.2s}#note.on{opacity:1;transform:translate(-50%,0)}
-.sf{font-family:CupertinoIcons;font-weight:400;font-style:normal;line-height:1;display:inline-block}
+.sf{font-family:CupertinoIcons;font-weight:400;font-style:normal;line-height:1;display:inline-flex;align-items:center}
 
 /* Liquid Glass: .glass holds the shape, .lens bends and blurs what is behind
    it, .fill is the material, .rim the light that catches the edge */
-.glass{position:absolute;border-radius:var(--gr);box-shadow:0 0 1px #0002,0 6px 22px rgb(0 0 0/var(--gs,.13))}
+.glass{position:absolute;border-radius:var(--gr);box-shadow:0 8px 32px rgb(0 0 0/var(--gs,.13))}
 .glass>div{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .glass .fill{background:var(--gf)}
 .glass .rim{padding:1.1px;background:linear-gradient(var(--ga,135deg),#fffffff2,#ffffff59 28%,#ffffff1f 50%,#ffffff4d 74%,#ffffffd9);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .glass .shine{box-shadow:inset 0 1px 3px #ffffff80,inset 0 -1px 4px #ffffff40,inset 0 0 9px #ffffff26}
-.glass.dk .rim{opacity:.55}.glass.dk .shine{opacity:.28}
+.glass.dk .rim{opacity:.26}.glass.dk .shine{opacity:.12}
 .glass .glow{opacity:0;transition:opacity .35s;background:radial-gradient(90px at var(--gx,50%) var(--gy,50%),#ffffff8c,#fff0)}
 .pressed>.glass:first-child .glow{opacity:1;transition-duration:.08s}
 flt-platform-view,flt-platform-view *{pointer-events:none!important}
@@ -61,8 +61,8 @@ flt-platform-view,flt-platform-view *{pointer-events:none!important}
 .seg .trk{position:absolute;inset:0;border-radius:99px}
 .seg .cell,.tabs .cell{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .seg .thumb{position:absolute;border-radius:99px;box-shadow:0 2px 8px #0000001f,0 0 1px #0003}
-.tabs .cell{flex-direction:column;gap:2px;font-size:10px;font-weight:600;letter-spacing:.1px}
-.tabs .cell .sf{font-size:25px;height:27px;line-height:27px}
+.tabs .cell{flex-direction:column;gap:1px;font-size:10.5px;font-weight:500}
+.tabs .cell .sf{height:1em;line-height:1}
 .tabs .cell b{position:absolute;top:4px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#ff383c;color:#fff;font:500 11px/17px var(--ui);text-align:center}
 .pill{position:absolute;border-radius:99px;transition:opacity .2s}
 .sld .t{position:absolute;height:6px;border-radius:3px;overflow:hidden}.sld .t i{position:absolute;inset:0 auto 0 0;display:block}

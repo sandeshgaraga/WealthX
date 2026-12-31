@@ -154,7 +154,7 @@ class Pane {
     this.el.style.setProperty('--gr', r + 'px'); this.el.classList.toggle('dk', !!o.dark); this.el.classList.toggle('clr', !!o.clear);
     const thick = state.look === 'tinted' ? .82 : solid ? .97 : null;
     const base = o.dark ? '28,28,32' : '255,255,255';
-    let fill = `rgba(${base},${o.clear ? .06 : thick ?? (o.dark ? .42 : .5)})`;
+    let fill = `rgba(${base},${o.clear ? .06 : thick ?? (o.dark ? .62 : .56)})`;
     if (o.tint != null) fill = `linear-gradient(${rgba(o.tint, solid ? 1 : .88)},${rgba(o.tint, solid ? 1 : .8)})`;
     this.el.style.setProperty('--gf', fill);
     const bend = solid ? '' : `url(#${lens(w, h, r, o.edge ?? short * .42, o.power ?? short * .5, o.zoom ?? 0)})`;
@@ -178,7 +178,9 @@ class Spring {
 }
 
 /* ---------- Native controls ---------- */
-const symbol = (name) => { const e = make('sf', null, 'i'), c = SimSymbols[name];
+const symbol = (name) => { if (name === 'target') { const t = make('sf', null, 'i'); // missing from CupertinoIcons
+    t.innerHTML = '<svg width=".95em" height=".95em" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><circle cx="10" cy="10" r="9"/><circle cx="10" cy="10" r="5.300"/><circle cx="10" cy="10" r="2.300" fill="currentColor" stroke="none"/></svg>'; return t; }
+  const e = make('sf', null, 'i'), c = SimSymbols[name];
   e.textContent = c ? String.fromCodePoint(parseInt(c, 16)) : '\u25A2'; if (!c) e.title = name; return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const white = 0xffffffff;
@@ -230,10 +232,10 @@ class Slot {
   constructor(el, n, box, onPick) { Object.assign(this, { el, n, box, onPick, held: false }); }
   attach(rest, lensPane) { this.rest = rest; this.lens = lensPane; lensPane.el.style.opacity = 0; lensPane.el.style.transition = 'opacity .16s';
     this.x = new Spring(0, () => this.place()); this.lift = new Spring(0, () => this.place(), 420, 28); }
-  cell() { const b = this.box(); return { ...b, cw: b.w / this.n }; }
+  cell() { const b = this.box(), pw = b.w / this.n + (b.extra ?? 0); return { ...b, pw, cw: b.w / this.n, step: (b.w - pw) / Math.max(1, this.n - 1) }; }
   at(x) { const b = this.cell(); return clamp(Math.floor((x - b.x) / b.cw), 0, this.n - 1); }
   place() { this.onMove?.(); const b = this.cell(), g = this.lift?.value ?? 0, grow = g * b.grow, gy = b.growY ?? b.grow, growY = g * gy, squash = clamp(Math.abs(this.x.v) / 2600, 0, .14) * g;
-    const w = b.cw - 2 * b.gap, h = b.h - 2 * b.gap, x = b.x + this.x.value * b.cw + b.gap, y = b.y + b.gap;
+    const w = b.pw - 2 * b.gap, h = b.h - 2 * b.gap, x = b.x + this.x.value * b.step + b.gap, y = b.y + b.gap;
     Object.assign(this.rest.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 1 - g });
     Object.assign(this.lens.el.style, { left: x - b.grow + 'px', top: y - gy + 'px', width: w + 2 * b.grow + 'px', height: h + 2 * gy + 'px',
       transform: `scale(${(w + 2 * grow) / (w + 2 * b.grow) * (1 + squash)},${(h + 2 * growY) / (h + 2 * gy) * (1 - squash)})` }); }
@@ -270,21 +272,23 @@ class Segments {
 class TabBar {
   constructor(el, p, send) { this.el = el; this.p = p; el.classList.add('tabs');
     this.bar = new Pane(el, { edge: 24, power: 34 }); this.bar.el.style.setProperty('--gs', .12); this.rest = make('pill', el); this.cells = [];
-    p.labels.forEach((l, i) => { const c = make('cell', el); c.append(symbol(p.sfSymbols[i])); make('', c, 'span').textContent = l; this.cells.push(c); });
-    this.slot = new Slot(el, p.labels.length, () => { const b = this.box(); return { ...b, x: b.x + 1, w: b.w - 2, gap: 3, grow: 8, growY: 7 }; }, (i) => { p.selectedIndex = i; this.draw(); send('valueChanged', { index: i }); });
+    p.labels.forEach((l, i) => { const c = make('cell', el); const s = symbol(p.sfSymbols[i]); s.style.fontSize = (p.sfSymbolSizes?.[i] ?? 24) * 1.4 + 'px'; c.append(s); make('', c, 'span').textContent = l; this.cells.push(c); });
+    this.slot = new Slot(el, p.labels.length, () => { const b = this.box(); return { ...b, x: b.x + 4, y: 4, w: b.w - 8, h: 54, gap: 0, grow: 8, growY: 8, extra: 4.6 }; }, (i) => { p.selectedIndex = i; this.draw(); send('valueChanged', { index: i }); });
     this.pane = new Pane(el, { clear: true, edge: 15, power: 11, zoom: .1 }); this.slot.attach(this.rest, this.pane);
     this.slot.onMove = () => { const i = Math.round(this.slot.x.value) + '' + this.slot.held; if (i !== this.lit) { this.lit = i; this.draw(); } };
     this.watch = new ResizeObserver(() => { this.draw(); this.slot.select(p.selectedIndex, false); }); this.watch.observe(el); }
-  // iOS 26: a capsule 21 pt from the sides, no wider than its tabs need
-  box() { const n = this.p.labels.length, w = Math.min(this.el.offsetWidth - 42, n * 96); return { x: (this.el.offsetWidth - w) / 2, y: 1, w, h: 62 }; }
+  // Measured from Apple's simulator, iOS 26: an 83 pt view with a 62 pt
+  // capsule at its top, 21 pt from the sides
+  box() { const n = this.p.labels.length, w = Math.min(this.el.offsetWidth - 42, n * 96); return { x: (this.el.offsetWidth - w) / 2, y: 0, w, h: 62 }; }
   draw() { const p = this.p, b = this.box(), n = this.cells.length, dark = p.isDark, on = p.style?.tint ?? 0xff0a7aff;
     Object.assign(this.bar.el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }); this.bar.set({ dark }); this.pane.set({ dark });
     this.rest.style.background = dark ? '#ffffff1f' : '#7878802b';
+    const { pw, step } = this.slot ? this.slot.cell() : { pw: b.w / n, step: b.w / n };
     const lit = this.slot?.held ? clamp(Math.round(this.slot.x.value), 0, n - 1) : p.selectedIndex;
-    this.cells.forEach((c, i) => { Object.assign(c.style, { left: b.x + i * b.w / n + 'px', width: b.w / n + 'px', top: b.y + 'px', bottom: 'auto', height: b.h + 'px', color: i === lit ? rgba(on) : dark ? '#fff' : '#1a1a1c' });
+    this.cells.forEach((c, i) => { Object.assign(c.style, { left: b.x + 4 + i * step + 'px', width: pw + 'px', top: b.y + 'px', bottom: 'auto', height: b.h + 'px', color: i === lit ? rgba(on) : dark ? '#fff' : '#1a1a1c' });
       $('b', c)?.remove(); if (p.badges?.[i]) make('', c, 'b').textContent = p.badges[i]; }); }
   pointer(phase, x) { this.bar.glow(x - this.box().x, 31); this.el.classList.toggle('pressed', phase === 'down' || phase === 'move'); this.slot.pointer(phase, x); }
-  call(m, a) { if (m === 'getIntrinsicSize') return { width: this.el.offsetWidth, height: 64 };
+  call(m, a) { if (m === 'getIntrinsicSize') return { width: this.el.offsetWidth, height: 83 };
     if (m === 'setSelectedIndex') { if (this.p.selectedIndex !== a.index) { this.p.selectedIndex = a.index; this.slot.select(a.index); } }
     else if (m === 'setBrightness') this.p.isDark = a.isDark; else if (m === 'setStyle') this.p.style = { ...this.p.style, ...a };
     else if (m === 'setBadges') this.p.badges = a.badges; else return; this.draw(); }
@@ -329,7 +333,7 @@ class Edge {
   constructor(el, p) { this.el = el; this.p = p; el.classList.add('edge'); this.layers = [1, 2.5, 5].map(() => make('', el, 'i')); this.shade = make('', el, 'i'); this.draw(); }
   draw() { const p = this.p, to = p.edge === 'top' ? 'bottom' : 'top', band = p.band ?? 50;
     this.layers.forEach((l, i) => { const m = `linear-gradient(to ${to},#000 ${band * (.75 - i * .25)}px,#0000 ${band * (1.15 - i * .25)}px)`; l.style.maskImage = m; l.style.backdropFilter = `blur(${[1, 2, 4][i]}px)`; });
-    this.shade.style.background = `linear-gradient(to ${to},${rgba(p.color, .55)},${rgba(p.color, 0)} ${band}px)`; this.el.style.opacity = p.underneath == null || p.underneath > 0 ? 1 : 0; }
+    this.shade.style.background = `linear-gradient(to ${to},${rgba(p.color, .86)},${rgba(p.color, .7)} ${band * .5}px,${rgba(p.color, 0)} ${band * 1.1}px)`; this.el.style.opacity = p.underneath == null || p.underneath > 0 ? 1 : 0; }
   call(m, a) { if (m === 'update') { Object.assign(this.p, a); this.draw(); } }
 }
 
@@ -423,7 +427,7 @@ window.addEventListener('keydown', (e) => { if (!e.ctrlKey) return; const k = e.
   const f = e.shiftKey && k === 'h' ? goHome : e.shiftKey && k === 'a' ? act.dark : k === 's' ? shot : k === 'arrowleft' || k === 'arrowright' ? rotate : null;
   if (f && !(k.startsWith('arrow') && document.activeElement?.matches('input,textarea'))) { e.preventDefault(); e.stopImmediatePropagation(); f(); } }, true);
 
-$('#signal').innerHTML = '<svg width="78" height="14" viewBox="0 0 78 14" fill="currentColor"><rect x="0" y="8" width="3.2" height="5" rx="1"/><rect x="5" y="5.6" width="3.2" height="7.4" rx="1"/><rect x="10" y="3" width="3.2" height="10" rx="1"/><rect x="15" y="0" width="3.2" height="13" rx="1"/><path d="M33.5 2.6c2.4 0 4.600.9 6.200 2.500l1.200-1.200A10.600 10.600 0 0 0 33.500.9 10.600 10.600 0 0 0 26.100 3.900l1.200 1.200a8.900 8.900 0 0 1 6.200-2.500zm0 4c1.300 0 2.500.5 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.9-.8 2.100-1.300 3.400-1.300zm0 3.700c-.8 0-1.500.3-2 .800l2 2 2-2c-.5-.5-1.200-.8-2-.8z"/><rect x="48.500" y=".5" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="50" y="2" width="21" height="9" rx="2.500"/><path d="M74 4.500v4c.8-.3 1.400-1.100 1.400-2s-.6-1.700-1.400-2z" opacity=".45"/></svg>';
+$('#signal').innerHTML = '<svg width="78" height="14" viewBox="0 0 78 14" fill="currentColor"><g opacity=".3"><circle cx="2" cy="11" r="1.7"/><circle cx="7" cy="11" r="1.7"/><circle cx="12" cy="11" r="1.7"/><circle cx="17" cy="11" r="1.7"/></g><path d="M33.5 2.6c2.4 0 4.600.9 6.200 2.500l1.200-1.200A10.600 10.600 0 0 0 33.500.9 10.600 10.600 0 0 0 26.100 3.900l1.200 1.200a8.900 8.900 0 0 1 6.200-2.500zm0 4c1.300 0 2.500.5 3.400 1.300l1.200-1.200a6.700 6.700 0 0 0-9.200 0l1.200 1.200c.9-.8 2.100-1.300 3.400-1.300zm0 3.700c-.8 0-1.500.3-2 .800l2 2 2-2c-.5-.5-1.200-.8-2-.8z"/><rect x="48.500" y=".5" width="24" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4"/><rect x="50" y="2" width="21" height="9" rx="2.500"/><path d="M74 4.500v4c.8-.3 1.400-1.100 1.400-2s-.6-1.700-1.400-2z" opacity=".45"/></svg>';
 const clock = () => { $('#status time').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/ ?[AP]M/, ''); }; clock(); setInterval(clock, 5000);
 
 // The controls use the app's own fonts
