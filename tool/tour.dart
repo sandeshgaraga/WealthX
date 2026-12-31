@@ -15,8 +15,6 @@ import 'package:money_quest/screens/sort_screen.dart';
 import 'package:money_quest/services/game_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const hold = Duration(seconds: 5);
-
 NavigatorState get _navigator {
   NavigatorState? found;
   void visit(Element e) {
@@ -37,31 +35,50 @@ Future<void> main() async {
   final game = GameState(await SharedPreferences.getInstance());
   await game.reset();
   runApp(MoneyQuestApp(game: game));
-  await Future<void>.delayed(const Duration(seconds: 6));
+  Future<void> photo(String name) async {
+    await Future<void>.delayed(const Duration(seconds: 3));
+    debugPrint('SHOT $name');
+    await Future<void>.delayed(const Duration(seconds: 7));
+  }
+
+  await Future<void>.delayed(const Duration(seconds: 5));
+  await photo('00-welcome');
   game.loadSampleProgress();
 
-  final topic = sampleTopics[1];
-  final pages = <Widget>[
-    for (var tab = 0; tab < 5; tab++) Shell(initialTab: tab),
-    TopicScreen(topic: topic),
-    FlashCardsScreen(topic: topic),
-    QuizScreen(title: topic.title, questions: topic.questions),
-    const SortScreen(),
-    const GrowerScreen(),
-    const BudgetScreen(),
-  ];
-  Future<void> show(Widget page) async {
+  Future<void> show(String name, Widget page) async {
     _navigator.pushAndRemoveUntil(
       PageRouteBuilder<void>(pageBuilder: (_, _, _) => page),
       (_) => false,
     );
-    await Future<void>.delayed(hold);
+    await photo(name);
   }
 
-  for (final page in pages) {
-    await show(page);
+  final topic = sampleTopics[1];
+  const tabs = ['learn', 'play', 'goals', 'shop', 'me'];
+  for (final (i, tab) in tabs.indexed) {
+    await show('0${i + 1}-$tab', Shell(initialTab: i));
   }
+  await show('06-topic', TopicScreen(topic: topic));
+  await show('07-cards', FlashCardsScreen(topic: topic));
+  await show(
+    '08-quiz',
+    QuizScreen(title: topic.title, questions: topic.questions),
+  );
+  await show('09-sort', const SortScreen());
+  await show('10-grower', const GrowerScreen());
+  await show('11-budget', const BudgetScreen());
+
+  // A real push and pop, to see the native views come back
+  await show('12-before-push', const Shell());
+  _navigator.push(
+    CupertinoPageRoute<void>(builder: (_) => TopicScreen(topic: topic)),
+  );
+  await photo('13-pushed');
+  _navigator.pop();
+  await photo('14-popped');
+
   game.setAppearance(AppearanceMode.dark);
-  await show(const Shell());
-  await show(const Shell(initialTab: 4));
+  await show('15-dark-learn', const Shell());
+  await show('16-dark-me', const Shell(initialTab: 4));
+  debugPrint('TOUR DONE');
 }

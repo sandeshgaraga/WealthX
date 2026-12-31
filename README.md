@@ -41,7 +41,7 @@ With a free Apple ID the app stops opening after 7 days, so install it within a 
 
 ## iPhone screenshots without a Mac
 
-The "iPhone build" workflow in the Actions tab builds the app on a GitHub Mac and photographs it in the simulator. It runs when started by hand, or when a commit message contains `[ios]`.
+The "iPhone build" workflow in the Actions tab builds the app on a GitHub Mac and photographs it in the simulator. The photos are saved to the `ios-screenshots-iphone` and `ios-screenshots-ipad` branches. It runs when started by hand, or when a commit message contains `[ios]`.
 
 ## Logo
 

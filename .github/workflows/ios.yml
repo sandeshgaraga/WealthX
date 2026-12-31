@@ -1,6 +1,7 @@
-# Builds the iPhone app on one of GitHub's Macs and photographs it in the
-# iOS simulator. Runs when started by hand from the Actions tab, or when a
-# commit message contains [ios].
+# Builds the iPhone app on GitHub's Macs and photographs it in the iOS
+# simulator. Runs when started by hand from the Actions tab, or when a commit
+# message contains [ios]. Each set of photos replaces the last one on its
+# ios-screenshots-iphone or ios-screenshots-ipad branch.
 name: iPhone build
 on:
   push:
@@ -9,40 +10,63 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  device:
+    name: Build for a real iPhone (unsigned)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]')
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Get Flutter
+      - run: git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter build ios --release --no-codesign
+  photos:
+    name: Photos (${{ matrix.name }})
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]')
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iphone, device: 'iPhone 17 Pro \(' }
+          - { name: ipad, device: 'iPad (Pro|Air) 1[13]-inch' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Start the simulator
         run: |
-          git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: xcodebuild -version && flutter --version && flutter pub get
-      - name: Build for a real iPhone (unsigned)
-        run: flutter build ios --release --no-codesign
-      - name: Build the photo tour for the simulator
-        run: flutter build ios --simulator --debug -t tool/tour.dart
-      - name: Photograph iPhone and iPad
+          xcodebuild -version
+          id=$(xcrun simctl list devices available | grep -E '${{ matrix.device }}' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          echo "SIM=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+      - run: flutter build ios --simulator --debug -t tool/tour.dart
+      - name: Take the photos
         run: |
           mkdir shots
-          xcrun simctl list devices available
-          shoot() {
-            id=$(xcrun simctl list devices available | grep -E "$2" | tail -1 | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-            xcrun simctl install "$id" build/ios/iphonesimulator/Runner.app
-            xcrun simctl launch --stdout="$PWD/shots/$1.log" --stderr="$PWD/shots/$1.err" "$id" com.example.moneyQuest
-            for i in $(seq -w 1 34); do
-              xcrun simctl io "$id" screenshot --type=jpeg "shots/$1-$i.jpg" >/dev/null 2>&1 || true
-              sleep 2
-            done
-            xcrun simctl shutdown "$id"
-          }
-          shoot iphone 'iPhone 17 Pro \('
-          shoot ipad 'iPad (Pro|Air) 1[13]-inch'
-      - uses: actions/upload-artifact@v4
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" build/ios/iphonesimulator/Runner.app
+          (xcrun simctl launch --console-pty "$SIM" com.example.moneyQuest > shots/log.txt 2>&1 &)
+          # The tour prints SHOT <name> once a page has settled, and DONE at the end
+          taken=0
+          for i in $(seq 1 400); do
+            count=$(grep -c 'SHOT ' shots/log.txt || true)
+            if [ "$count" -gt "$taken" ]; then
+              name=$(grep -o 'SHOT [a-z0-9-]*' shots/log.txt | tail -1 | cut -d' ' -f2)
+              xcrun simctl io "$SIM" screenshot --type=jpeg "shots/$name.jpg"
+              taken=$count
+            fi
+            grep -q 'TOUR DONE' shots/log.txt && break
+            sleep 1
+          done
+          ls shots
+      - name: Put them on the ios-screenshots branch
         if: always()
-        with:
-          name: screenshots
-          path: shots
+        run: |
+          cd shots
+          git init -q -b ios-screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "${{ matrix.name }} photos for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:ios-screenshots-${{ matrix.name }}
