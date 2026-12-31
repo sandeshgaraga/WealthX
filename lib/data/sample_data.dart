@@ -2,7 +2,10 @@
 /// Contains all topics, flash cards, and quiz questions
 library;
 
+import 'package:flutter/cupertino.dart';
+
 import '../models/models.dart';
+import 'more_topics.dart';
 
 /// Sample topics with flash cards and questions
 final List<Topic> sampleTopics = [
@@ -11,7 +14,7 @@ final List<Topic> sampleTopics = [
     id: 'saving',
     title: 'Saving Money',
     description: 'Learn how to save money for the future!',
-    icon: '💰',
+    icon: CupertinoIcons.money_dollar_circle_fill,
     flashCards: [
       FlashCard(
         id: 'save_1',
@@ -110,7 +113,7 @@ final List<Topic> sampleTopics = [
     id: 'budgeting',
     title: 'Budgeting',
     description: 'Master the art of managing your money wisely!',
-    icon: '📋',
+    icon: CupertinoIcons.chart_pie_fill,
     flashCards: [
       FlashCard(
         id: 'budget_1',
@@ -210,7 +213,7 @@ final List<Topic> sampleTopics = [
     title: 'Needs vs Wants',
     description:
         'Understand the difference between what you need and what you want!',
-    icon: '🎯',
+    icon: CupertinoIcons.cart_fill,
     flashCards: [
       FlashCard(
         id: 'nvw_1',
@@ -306,7 +309,7 @@ final List<Topic> sampleTopics = [
     id: 'credit_basics',
     title: 'Credit Basics',
     description: 'Learn about credit and how to build good credit habits!',
-    icon: '💳',
+    icon: CupertinoIcons.creditcard_fill,
     flashCards: [
       FlashCard(
         id: 'credit_1',
@@ -400,7 +403,7 @@ final List<Topic> sampleTopics = [
     id: 'money_goals',
     title: 'Money Goals',
     description: 'Set and achieve your financial goals!',
-    icon: '🎪',
+    icon: CupertinoIcons.flag_fill,
     flashCards: [
       FlashCard(
         id: 'goals_1',
@@ -489,4 +492,12 @@ final List<Topic> sampleTopics = [
       ),
     ],
   ),
+
+  /// Topics 6-8
+  ...moreTopics,
+];
+
+/// Every question in the app, for the daily challenge and mixed quiz
+final List<Question> allQuestions = [
+  for (final topic in sampleTopics) ...topic.questions,
 ];

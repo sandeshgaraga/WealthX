@@ -1,180 +1,176 @@
-/// Flash Cards Screen
-/// Simple flash card interface with swipe/navigation
+/// Flash cards: tap to flip, swipe for the next one
 library;
 
-import 'package:flutter/material.dart';
+import 'dart:math';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../models/models.dart';
-import '../services/user_data_provider.dart';
-import '../widgets/common_widgets.dart';
+import '../services/game_state.dart';
+import '../theme/palette.dart';
+import '../widgets/glass.dart';
+import '../widgets/ui.dart';
+import 'quiz_screen.dart';
 
 class FlashCardsScreen extends StatefulWidget {
-  final Topic topic;
+  const FlashCardsScreen({super.key, required this.topic});
 
-  const FlashCardsScreen({
-    super.key,
-    required this.topic,
-  });
+  final Topic topic;
 
   @override
   State<FlashCardsScreen> createState() => _FlashCardsScreenState();
 }
 
 class _FlashCardsScreenState extends State<FlashCardsScreen> {
-  late PageController _pageController;
-  int _currentIndex = 0;
-  bool _showDefinition = false;
+  final _pages = PageController(viewportFraction: .9);
+  int _index = 0;
+  bool _flipped = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController();
-    // Update last played date
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<UserDataProvider>().updateLastPlayedDate();
-    });
-  }
+  List<FlashCard> get _cards => widget.topic.flashCards;
+  bool get _last => _index == _cards.length - 1;
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _pages.dispose();
     super.dispose();
+  }
+
+  void _flip() {
+    HapticFeedback.lightImpact();
+    setState(() => _flipped = !_flipped);
+    if (_flipped) {
+      context.read<GameState>().seeCard(_cards[_index]);
+      showNewBadges(context);
+    }
+  }
+
+  void _next() {
+    if (!_flipped) return _flip();
+    if (!_last) {
+      _pages.nextPage(
+          duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+      return;
+    }
+    Navigator.of(context).pushReplacement(CupertinoPageRoute<void>(
+      builder: (_) =>
+          QuizScreen(title: widget.topic.title, questions: widget.topic.questions),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final flashCards = widget.topic.flashCards;
-    final userDataProvider = context.watch<UserDataProvider>();
-
-    return Scaffold(
-      appBar: MoneyQuestAppBar(
-        title: 'Flash Cards - ${widget.topic.title}',
-        coins: userDataProvider.coins,
-        streak: userDataProvider.streak,
-      ),
-      body: Column(
-        children: [
-          // Progress indicator
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Card ${_currentIndex + 1} of ${flashCards.length}',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    Text(
-                      '${((_currentIndex + 1) / flashCards.length * 100).toStringAsFixed(0)}%',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: (_currentIndex + 1) / flashCards.length,
-                    minHeight: 8,
-                  ),
-                ),
-              ],
+    final pal = context.pal;
+    return Backdrop(
+      child: SafeArea(
+        child: Column(
+          children: [
+            PageBar(
+              title: widget.topic.title,
+              trailing: Text(
+                '${_index + 1} of ${_cards.length}',
+                style: T.label.copyWith(color: pal.muted),
+              ),
             ),
-          ),
-
-          // Flash card display
-          Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentIndex = index;
-                  _showDefinition = false;
-                });
-              },
-              itemCount: flashCards.length,
-              itemBuilder: (context, index) {
-                final card = flashCards[index];
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _showDefinition = !_showDefinition;
-                    });
-                  },
-                  child: FlashCardWidget(
-                    term: card.term,
-                    definition: card.definition,
-                    showDefinition: _showDefinition,
-                  ),
-                );
-              },
+            PageWidth(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: ProgressBar((_index + 1) / _cards.length),
+              ),
             ),
-          ),
-
-          // Navigation buttons
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Previous button
-                ElevatedButton.icon(
-                  onPressed: _currentIndex > 0
-                      ? () {
-                          _pageController.previousPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      : null,
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Previous'),
-                ),
-
-                // Progress text
-                Text(
-                  '${_currentIndex + 1}/${flashCards.length}',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontSize: 20,
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560, maxHeight: 460),
+                  child: PageView.builder(
+                    controller: _pages,
+                    onPageChanged: (i) => setState(() {
+                      _index = i;
+                      _flipped = false;
+                    }),
+                    itemCount: _cards.length,
+                    itemBuilder: (_, i) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+                      child: GestureDetector(
+                        onTap: _flip,
+                        child: _FlipCard(card: _cards[i], flipped: i == _index && _flipped),
                       ),
+                    ),
+                  ),
                 ),
-
-                // Next button
-                ElevatedButton.icon(
-                  onPressed: _currentIndex < flashCards.length - 1
-                      ? () {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      : null,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Next'),
+              ),
+            ),
+            PageWidth(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: GlassButton(
+                  label: !_flipped
+                      ? 'Show the meaning'
+                      : _last
+                          ? 'Take the quiz'
+                          : 'Next card',
+                  onPressed: _next,
                 ),
-              ],
+              ),
             ),
-          ),
-
-          // Back button
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16.0),
-            child: RoundedButton(
-              label: 'Back to Home',
-              onPressed: () => Navigator.pop(context),
-              backgroundColor: Colors.grey,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _FlipCard extends StatelessWidget {
+  const _FlipCard({required this.card, required this.flipped});
+
+  final FlashCard card;
+  final bool flipped;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: flipped ? 1 : 0),
+      duration: Duration(milliseconds: reduce ? 0 : 420),
+      curve: Curves.easeInOutCubic,
+      builder: (context, t, _) {
+        final back = t > .5;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, .0012)
+            ..rotateY(pi * (back ? t - 1 : t)),
+          child: back ? _back(context) : _front(context),
+        );
+      },
+    );
+  }
+
+  Widget _front(BuildContext context) => HeroCard(
+        child: SizedBox.expand(
+          child: _face('Term', card.term, const Color(0xFFFFFFFF), const Color(0xFFDCF1FF), T.title.copyWith(fontSize: 30)),
+        ),
+      );
+
+  Widget _back(BuildContext context) => QuestCard(
+        padding: const EdgeInsets.all(18),
+        child: SizedBox.expand(
+          child: _face('Meaning', card.definition, context.pal.ink, context.pal.muted, T.heading),
+        ),
+      );
+
+  Widget _face(String label, String text, Color ink, Color soft, TextStyle style) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: T.small.copyWith(color: soft)),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Text(text, textAlign: TextAlign.center, style: style.copyWith(color: ink)),
+              ),
+            ),
+          ),
+        ],
+      );
 }

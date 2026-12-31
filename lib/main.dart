@@ -1,69 +1,49 @@
-/// Main App Entry Point
-/// Configures the Flutter app with providers and theme management
+/// MoneyQuest by CapitalIQ
 library;
 
+import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'screens/home_screen.dart';
-import 'services/local_storage_service.dart';
-import 'services/user_data_provider.dart';
-import 'services/theme_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
-  // Ensure Flutter bindings are initialized
+import 'screens/shell.dart';
+import 'screens/welcome_screen.dart';
+import 'services/game_state.dart';
+import 'theme/palette.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize local storage
-  final storageService = LocalStorageService();
-  await storageService.init();
-
-  // Initialize user data provider
-  final userDataProvider = UserDataProvider();
-  await userDataProvider.init(storageService);
-
-  // Get saved theme
-  final savedTheme = storageService.getActiveTheme();
-
-  runApp(
-    MoneyQuestApp(
-        storageService: storageService,
-        userDataProvider: userDataProvider,
-        initialTheme: savedTheme),
-  );
+  final prefs = await SharedPreferences.getInstance();
+  final game = GameState(prefs);
+  // flutter run --dart-define=SAMPLE=true starts with sample progress
+  if (const bool.fromEnvironment('SAMPLE')) game.loadSampleProgress();
+  runApp(MoneyQuestApp(game: game));
 }
 
 class MoneyQuestApp extends StatelessWidget {
-  final LocalStorageService storageService;
-  final UserDataProvider userDataProvider;
-  final String initialTheme;
+  const MoneyQuestApp({super.key, required this.game});
 
-  const MoneyQuestApp({
-    super.key,
-    required this.storageService,
-    required this.userDataProvider,
-    required this.initialTheme,
-  });
+  final GameState game;
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        // Provide user data
-        ChangeNotifierProvider.value(value: userDataProvider),
-        // Provide theme
-        ChangeNotifierProvider(
-          create: (_) => ThemeProvider()..initializeTheme(initialTheme),
+    return ChangeNotifierProvider.value(
+      value: game,
+      child: Consumer<GameState>(
+        builder: (context, game, _) => MaterialApp(
+          title: 'MoneyQuest',
+          debugShowCheckedModeBanner: false,
+          theme: questTheme(game.themeName, Brightness.light),
+          darkTheme: questTheme(game.themeName, Brightness.dark),
+          themeMode: switch (game.appearance) {
+            AppearanceMode.system => ThemeMode.system,
+            AppearanceMode.light => ThemeMode.light,
+            AppearanceMode.dark => ThemeMode.dark,
+          },
+          // Keeps the native glass underneath sheets and dialogs
+          navigatorObservers: [CNTabBarRouteObserver()],
+          home: game.welcomed ? const Shell() : const WelcomeScreen(),
         ),
-      ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, themeProvider, _) {
-          return MaterialApp(
-            title: 'MoneyQuest',
-            theme: themeProvider.themeData,
-            home: const HomeScreen(),
-            debugShowCheckedModeBanner: false,
-          );
-        },
       ),
     );
   }

@@ -1,14 +1,17 @@
-/// Shop Screen
-/// In-app shop for purchasing cosmetic items with coins
+/// Shop tab: themes, avatars and power-ups for coins
 library;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../data/shop_data.dart';
 import '../models/models.dart';
-import '../services/user_data_provider.dart';
-import '../services/theme_provider.dart';
-import '../widgets/common_widgets.dart';
+import '../services/game_state.dart';
+import '../theme/palette.dart';
+import '../widgets/glass.dart';
+import '../widgets/ui.dart';
+import 'shell.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -18,391 +21,124 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
-  String _selectedCategory = 'all'; // 'all', 'theme', 'icon', 'colorpack'
+  ShopItemType _type = ShopItemType.theme;
 
   @override
   Widget build(BuildContext context) {
-    final userDataProvider = context.watch<UserDataProvider>();
-    final themeProvider = context.watch<ThemeProvider>();
-
-    // Filter items by category
-    final filteredItems = _selectedCategory == 'all'
-        ? shopItems
-        : shopItems.where((item) => item.type == _selectedCategory).toList();
-
-    return Scaffold(
-      appBar: MoneyQuestAppBar(
-        title: 'Shop',
-        coins: userDataProvider.coins,
-        streak: userDataProvider.streak,
-      ),
-      body: Column(
-        children: [
-          // Category tabs
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _CategoryButton(
-                    label: 'All',
-                    isSelected: _selectedCategory == 'all',
-                    onPressed: () {
-                      setState(() {
-                        _selectedCategory = 'all';
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _CategoryButton(
-                    label: 'Themes 🎨',
-                    isSelected: _selectedCategory == 'theme',
-                    onPressed: () {
-                      setState(() {
-                        _selectedCategory = 'theme';
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _CategoryButton(
-                    label: 'Icons ⭐',
-                    isSelected: _selectedCategory == 'icon',
-                    onPressed: () {
-                      setState(() {
-                        _selectedCategory = 'icon';
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  _CategoryButton(
-                    label: 'Colors 🌈',
-                    isSelected: _selectedCategory == 'colorpack',
-                    onPressed: () {
-                      setState(() {
-                        _selectedCategory = 'colorpack';
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Shop items grid
-          Expanded(
-            child: filteredItems.isEmpty
-                ? Center(
-                    child: Text(
-                      'No items in this category',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate:
-                        SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount:
-                          MediaQuery.of(context).size.width > 600 ? 3 : 2,
-                      childAspectRatio: 0.85,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
-                    itemCount: filteredItems.length,
-                    itemBuilder: (context, index) {
-                      final item = filteredItems[index];
-                      final isPurchased =
-                          userDataProvider.isItemPurchased(item.id);
-                      final isTheme = item.type == 'theme';
-                      final isActiveTheme = isTheme &&
-                          themeProvider.currentTheme == _getThemeName(item.id);
-
-                      return _ShopItemCard(
-                        item: item,
-                        isPurchased: isPurchased,
-                        isActiveTheme: isActiveTheme && isTheme,
-                        onPurchase: () {
-                          _handlePurchase(
-                            context,
-                            item,
-                            userDataProvider,
-                            themeProvider,
-                          );
-                        },
-                        onSelectTheme: isTheme && isPurchased
-                            ? () {
-                                _handleSelectTheme(
-                                  context,
-                                  item,
-                                  themeProvider,
-                                );
-                              }
-                            : null,
-                      );
-                    },
-                  ),
-          ),
-
-          // Info section
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(
-              '💡 Tip: Earn coins by answering quiz questions correctly!',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.amber.shade700,
-                    fontStyle: FontStyle.italic,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      ),
+    return TabPage(
+      name: 'shop',
+      children: [
+        const PageTitle('Shop', 'Spend the coins you earn by answering questions.'),
+        GlassSegments(
+          labels: const ['Themes', 'Avatars', 'Power-ups'],
+          selected: _type.index,
+          onChanged: (i) => setState(() => _type = ShopItemType.values[i]),
+        ),
+        const SizedBox(height: 14),
+        CardGrid(
+          children: [
+            for (final item in shopItems.where((i) => i.type == _type)) _ItemCard(item),
+          ],
+        ),
+      ],
     );
   }
+}
 
-  /// Handle shop item purchase
-  void _handlePurchase(
-    BuildContext context,
-    ShopItem item,
-    UserDataProvider userDataProvider,
-    ThemeProvider themeProvider,
-  ) async {
-    final success = await userDataProvider.purchaseItem(item.id, item.cost);
+class _ItemCard extends StatelessWidget {
+  const _ItemCard(this.item);
 
-    if (success) {
-      // If it's a theme, auto-select it
-      if (item.type == 'theme') {
-        final themeName = _getThemeName(item.id);
-        themeProvider.setTheme(themeName);
-        await userDataProvider.setActiveTheme(themeName);
-      }
+  final ShopItem item;
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('✅ ${item.name} purchased!'),
-            backgroundColor: const Color.fromARGB(255, 11, 207, 60),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
+  void _tap(BuildContext context, GameState game) {
+    if (game.owns(item)) {
+      if (game.isActive(item)) return;
+      HapticFeedback.selectionClick();
+      game.use(item);
+    } else if (game.buy(item)) {
+      HapticFeedback.mediumImpact();
+      showNote(context, '${item.name} is yours');
     } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('❌ Not enough coins!'),
-            backgroundColor: Colors.red,
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    }
-  }
-
-  /// Handle theme selection
-  void _handleSelectTheme(
-    BuildContext context,
-    ShopItem item,
-    ThemeProvider themeProvider,
-  ) async {
-    final themeName = _getThemeName(item.id);
-    themeProvider.setTheme(themeName);
-    await context.read<UserDataProvider>().setActiveTheme(themeName);
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('✅ Theme changed to ${item.name}!'),
-          backgroundColor: Colors.blue,
-          duration: const Duration(seconds: 2),
-        ),
+      showNote(
+        context,
+        '${plural(item.cost - game.coins, 'more coin')} to go',
+        icon: CupertinoIcons.money_dollar_circle_fill,
       );
     }
   }
 
-  /// Extract theme name from shop item ID
-  String _getThemeName(String itemId) {
-    if (itemId.startsWith('theme_')) {
-      return itemId.replaceFirst('theme_', '');
-    }
-    return 'default';
-  }
-}
-
-/// Shop item card widget
-class _ShopItemCard extends StatelessWidget {
-  final ShopItem item;
-  final bool isPurchased;
-  final bool isActiveTheme;
-  final VoidCallback onPurchase;
-  final VoidCallback? onSelectTheme;
-
-  const _ShopItemCard({
-    required this.item,
-    required this.isPurchased,
-    required this.isActiveTheme,
-    required this.onPurchase,
-    this.onSelectTheme,
-  });
-
   @override
   Widget build(BuildContext context) {
-    return MoneyQuestCard(
+    final pal = context.pal;
+    final game = context.watch<GameState>();
+    final active = game.isActive(item);
+    final owned = game.owns(item);
+    final count = switch (item.id) {
+      'power_hint' => game.hints,
+      'power_saver' => game.streakSavers,
+      _ => null,
+    };
+    return QuestCard(
       padding: const EdgeInsets.all(12),
+      onTap: () => _tap(context, game),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Item name and icon
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.name,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                item.description,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          item.type == ShopItemType.theme ? _swatch(pal.dark) : IconTile(item.icon, size: 46),
+          const SizedBox(height: 10),
+          Text(item.name, style: T.label.copyWith(color: pal.ink)),
+          Text(
+            count == null ? item.description : '${item.description} You have $count.',
+            style: T.small.copyWith(color: pal.muted),
           ),
-
-          // Price and button
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Price or owned badge
-              if (isPurchased)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    '✓ Owned',
-                    style: TextStyle(
-                      color: Colors.green,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                )
-              else
-                Row(
-                  children: [
-                    const Text(
-                      '💰',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${item.cost}',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
-                ),
-              const SizedBox(height: 8),
-
-              // Buttons
-              if (isPurchased && isActiveTheme)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.amber,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    'Active',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                )
-              else if (isPurchased && onSelectTheme != null)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: onSelectTheme,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.all(4),
-                      backgroundColor: Colors.blue,
-                    ),
-                    child: const Text(
-                      'Select',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                )
-              else if (!isPurchased)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: onPurchase,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.all(4),
-                      backgroundColor: Colors.purple,
-                    ),
-                    child: const Text(
-                      'Buy',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          const Spacer(),
+          const SizedBox(height: 10),
+          if (active)
+            Text('In use', style: T.small.copyWith(color: pal.good, fontWeight: FontWeight.w700))
+          else if (owned)
+            Text('Tap to use', style: T.small.copyWith(color: pal.accent, fontWeight: FontWeight.w700))
+          else
+            CoinText('${item.cost}', color: game.coins >= item.cost ? pal.accent : pal.muted),
         ],
       ),
     );
   }
-}
 
-/// Category filter button
-class _CategoryButton extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onPressed;
-
-  const _CategoryButton({
-    required this.label,
-    required this.isSelected,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isSelected ? Colors.blue : Colors.grey.shade300,
-        foregroundColor: isSelected ? Colors.white : Colors.black87,
-        elevation: isSelected ? 4 : 0,
+  /// A small preview painted in the theme's own colors
+  Widget _swatch(bool dark) {
+    final theme = Palette.of(item.id.replaceFirst('theme_', ''), dark: dark);
+    return Container(
+      height: 62,
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [theme.skyTop, theme.skyBottom],
+        ),
       ),
-      child: Text(label),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Container(
+              height: 30,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(9),
+                gradient: LinearGradient(colors: theme.hero),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: theme.card, borderRadius: BorderRadius.circular(9)),
+            child: Icon(item.icon, size: 16, color: theme.accent),
+          ),
+        ],
+      ),
     );
   }
 }

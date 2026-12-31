@@ -1,14 +1,15 @@
 name: money_quest
-description: A fully-local Flutter app for middle-school financial literacy education.
+description: MoneyQuest by CapitalIQ. Learn money skills, one quest at a time.
 
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.9.0 <4.0.0'
 
 dependencies:
+  cupertino_native_better: ^2.26.2
   flutter:
     sdk: flutter
 
@@ -17,9 +18,8 @@ dependencies:
 
   # Local storage
   shared_preferences: ^2.2.0
+  cupertino_icons: ^1.0.8
 
-  # Internationalization
-  intl: ^0.18.0
 
 dev_dependencies:
   flutter_test:
@@ -29,7 +29,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  # Assets (optional future use)
-  # assets:
-  #   - assets/data/
+  assets:
+    - assets/images/
