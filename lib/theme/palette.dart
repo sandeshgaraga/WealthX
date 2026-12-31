@@ -83,21 +83,20 @@ class Palette extends ThemeExtension<Palette> {
     Color? onAccent,
     Color? soft,
     List<Color>? hero,
-  }) =>
-      Palette(
-        dark: dark,
-        skyTop: skyTop ?? this.skyTop,
-        skyBottom: skyBottom ?? this.skyBottom,
-        wave: wave ?? this.wave,
-        card: card ?? this.card,
-        line: line ?? this.line,
-        ink: ink ?? this.ink,
-        muted: muted ?? this.muted,
-        accent: accent ?? this.accent,
-        onAccent: onAccent ?? this.onAccent,
-        soft: soft ?? this.soft,
-        hero: hero ?? this.hero,
-      );
+  }) => Palette(
+    dark: dark,
+    skyTop: skyTop ?? this.skyTop,
+    skyBottom: skyBottom ?? this.skyBottom,
+    wave: wave ?? this.wave,
+    card: card ?? this.card,
+    line: line ?? this.line,
+    ink: ink ?? this.ink,
+    muted: muted ?? this.muted,
+    accent: accent ?? this.accent,
+    onAccent: onAccent ?? this.onAccent,
+    soft: soft ?? this.soft,
+    hero: hero ?? this.hero,
+  );
 
   /// The palette for a shop theme. Midnight is dark whatever the setting.
   static Palette of(String theme, {required bool dark}) {
@@ -127,7 +126,11 @@ class Palette extends ThemeExtension<Palette> {
                 accent: const Color(0xFFE2A9F3),
                 onAccent: const Color(0xFF36114A),
                 soft: const Color(0xFF402B54),
-                hero: const [Color(0xFF9A4FA8), Color(0xFF713A93), Color(0xFF43225F)],
+                hero: const [
+                  Color(0xFF9A4FA8),
+                  Color(0xFF713A93),
+                  Color(0xFF43225F),
+                ],
               )
             : _blue._tint(
                 skyTop: const Color(0xFFF3DAFA),
@@ -138,7 +141,11 @@ class Palette extends ThemeExtension<Palette> {
                 muted: const Color(0xFF745A82),
                 accent: const Color(0xFF8A3BA4),
                 soft: const Color(0xFFF8E6FC),
-                hero: const [Color(0xFFB34FB4), Color(0xFF8A3BA4), Color(0xFF55267A)],
+                hero: const [
+                  Color(0xFFB34FB4),
+                  Color(0xFF8A3BA4),
+                  Color(0xFF55267A),
+                ],
               );
       case 'mint':
         return dark
@@ -153,7 +160,11 @@ class Palette extends ThemeExtension<Palette> {
                 accent: const Color(0xFF5FDDBB),
                 onAccent: const Color(0xFF00382D),
                 soft: const Color(0xFF13443D),
-                hero: const [Color(0xFF12806C), Color(0xFF0B5F55), Color(0xFF06403C)],
+                hero: const [
+                  Color(0xFF12806C),
+                  Color(0xFF0B5F55),
+                  Color(0xFF06403C),
+                ],
               )
             : _blue._tint(
                 skyTop: const Color(0xFFBFF0E2),
@@ -164,7 +175,11 @@ class Palette extends ThemeExtension<Palette> {
                 muted: const Color(0xFF456B64),
                 accent: const Color(0xFF0B7466),
                 soft: const Color(0xFFDDF7EF),
-                hero: const [Color(0xFF12806C), Color(0xFF0B6A5D), Color(0xFF064A42)],
+                hero: const [
+                  Color(0xFF12806C),
+                  Color(0xFF0B6A5D),
+                  Color(0xFF064A42),
+                ],
               );
       case 'gold':
         return dark
@@ -179,7 +194,11 @@ class Palette extends ThemeExtension<Palette> {
                 accent: const Color(0xFFFFCF57),
                 onAccent: const Color(0xFF3B2A00),
                 soft: const Color(0xFF453614),
-                hero: const [Color(0xFF936A0C), Color(0xFF6F4E08), Color(0xFF453004)],
+                hero: const [
+                  Color(0xFF936A0C),
+                  Color(0xFF6F4E08),
+                  Color(0xFF453004),
+                ],
               )
             : _blue._tint(
                 skyTop: const Color(0xFFFFE9AE),
@@ -190,7 +209,11 @@ class Palette extends ThemeExtension<Palette> {
                 muted: const Color(0xFF736038),
                 accent: const Color(0xFF8A6100),
                 soft: const Color(0xFFFFF1CD),
-                hero: const [Color(0xFF9A6E05), Color(0xFF7E5800), Color(0xFF4F3800)],
+                hero: const [
+                  Color(0xFF9A6E05),
+                  Color(0xFF7E5800),
+                  Color(0xFF4F3800),
+                ],
               );
       default:
         return dark ? _blueDark : _blue;
@@ -201,7 +224,8 @@ class Palette extends ThemeExtension<Palette> {
   Palette copyWith() => this;
 
   @override
-  Palette lerp(Palette? other, double t) => t < .5 || other == null ? this : other;
+  Palette lerp(Palette? other, double t) =>
+      t < .5 || other == null ? this : other;
 }
 
 extension PaletteContext on BuildContext {
@@ -227,9 +251,23 @@ ThemeData questTheme(String theme, Brightness brightness) {
 
 /// Type sizes. Compact on purpose.
 abstract final class T {
-  static const title = TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -.5, height: 1.15);
-  static const heading = TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.2, height: 1.25);
-  static const label = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3);
+  static const title = TextStyle(
+    fontSize: 26,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -.5,
+    height: 1.15,
+  );
+  static const heading = TextStyle(
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -.2,
+    height: 1.25,
+  );
+  static const label = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+  );
   static const body = TextStyle(fontSize: 15, height: 1.4);
   static const small = TextStyle(fontSize: 13, height: 1.35);
 }

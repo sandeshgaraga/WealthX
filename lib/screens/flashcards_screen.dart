@@ -50,13 +50,19 @@ class _FlashCardsScreenState extends State<FlashCardsScreen> {
     if (!_flipped) return _flip();
     if (!_last) {
       _pages.nextPage(
-          duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
       return;
     }
-    Navigator.of(context).pushReplacement(CupertinoPageRoute<void>(
-      builder: (_) =>
-          QuizScreen(title: widget.topic.title, questions: widget.topic.questions),
-    ));
+    Navigator.of(context).pushReplacement(
+      CupertinoPageRoute<void>(
+        builder: (_) => QuizScreen(
+          title: widget.topic.title,
+          questions: widget.topic.questions,
+        ),
+      ),
+    );
   }
 
   @override
@@ -82,7 +88,10 @@ class _FlashCardsScreenState extends State<FlashCardsScreen> {
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560, maxHeight: 460),
+                  constraints: const BoxConstraints(
+                    maxWidth: 560,
+                    maxHeight: 460,
+                  ),
                   child: PageView.builder(
                     controller: _pages,
                     onPageChanged: (i) => setState(() {
@@ -91,10 +100,16 @@ class _FlashCardsScreenState extends State<FlashCardsScreen> {
                     }),
                     itemCount: _cards.length,
                     itemBuilder: (_, i) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 14,
+                      ),
                       child: GestureDetector(
                         onTap: _flip,
-                        child: _FlipCard(card: _cards[i], flipped: i == _index && _flipped),
+                        child: _FlipCard(
+                          card: _cards[i],
+                          flipped: i == _index && _flipped,
+                        ),
                       ),
                     ),
                   ),
@@ -108,8 +123,8 @@ class _FlashCardsScreenState extends State<FlashCardsScreen> {
                   label: !_flipped
                       ? 'Show the meaning'
                       : _last
-                          ? 'Take the quiz'
-                          : 'Next card',
+                      ? 'Take the quiz'
+                      : 'Next card',
                   onPressed: _next,
                 ),
               ),
@@ -148,29 +163,51 @@ class _FlipCard extends StatelessWidget {
   }
 
   Widget _front(BuildContext context) => HeroCard(
-        child: SizedBox.expand(
-          child: _face('Term', card.term, const Color(0xFFFFFFFF), const Color(0xFFDCF1FF), T.title.copyWith(fontSize: 30)),
-        ),
-      );
+    child: SizedBox.expand(
+      child: _face(
+        'Term',
+        card.term,
+        const Color(0xFFFFFFFF),
+        const Color(0xFFDCF1FF),
+        T.title.copyWith(fontSize: 30),
+      ),
+    ),
+  );
 
   Widget _back(BuildContext context) => QuestCard(
-        padding: const EdgeInsets.all(18),
-        child: SizedBox.expand(
-          child: _face('Meaning', card.definition, context.pal.ink, context.pal.muted, T.heading),
-        ),
-      );
+    padding: const EdgeInsets.all(18),
+    child: SizedBox.expand(
+      child: _face(
+        'Meaning',
+        card.definition,
+        context.pal.ink,
+        context.pal.muted,
+        T.heading,
+      ),
+    ),
+  );
 
-  Widget _face(String label, String text, Color ink, Color soft, TextStyle style) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: T.small.copyWith(color: soft)),
-          Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                child: Text(text, textAlign: TextAlign.center, style: style.copyWith(color: ink)),
-              ),
+  Widget _face(
+    String label,
+    String text,
+    Color ink,
+    Color soft,
+    TextStyle style,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: T.small.copyWith(color: soft)),
+      Expanded(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: style.copyWith(color: ink),
             ),
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }

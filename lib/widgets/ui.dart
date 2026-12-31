@@ -32,7 +32,11 @@ String money(num value) {
 
 String plural(int n, String word) => '$n $word${n == 1 ? '' : 's'}';
 
-void showNote(BuildContext context, String message, {IconData icon = CupertinoIcons.checkmark_circle_fill}) {
+void showNote(
+  BuildContext context,
+  String message, {
+  IconData icon = CupertinoIcons.checkmark_circle_fill,
+}) {
   final pal = context.pal;
   CNToast.show(
     context: context,
@@ -96,9 +100,17 @@ class _BackdropPainter extends CustomPainter {
         ).createShader(rect),
     );
     final strength = pal.dark ? .7 : 1.0;
-    for (final (x, y, r) in [(.88, .13, 46.0), (.08, .25, 26.0), (.7, .31, 16.0)]) {
+    for (final (x, y, r) in [
+      (.88, .13, 46.0),
+      (.08, .25, 26.0),
+      (.7, .31, 16.0),
+    ]) {
       final center = Offset(size.width * x, size.height * y);
-      canvas.drawCircle(center, r, Paint()..color = pal.wave.withValues(alpha: .13 * strength));
+      canvas.drawCircle(
+        center,
+        r,
+        Paint()..color = pal.wave.withValues(alpha: .13 * strength),
+      );
       canvas.drawCircle(
         center,
         r * .74,
@@ -121,8 +133,14 @@ void drawWaves(Canvas canvas, Size size, Color color, double top) {
     final swing = size.height * (1 - top) * .2;
     final path = Path()
       ..moveTo(0, y + swing * (i.isEven ? .6 : -.4))
-      ..cubicTo(size.width * .3, y - swing, size.width * .55, y + swing * 1.6,
-          size.width, y - swing * (i.isEven ? .2 : -.7))
+      ..cubicTo(
+        size.width * .3,
+        y - swing,
+        size.width * .55,
+        y + swing * 1.6,
+        size.width,
+        y - swing * (i.isEven ? .2 : -.7),
+      )
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -158,8 +176,16 @@ class QuestPage extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
-                  0, 8, 0, bottom == null ? MediaQuery.paddingOf(context).bottom + 24 : 16),
-                children: [for (final child in children) PageWidth(child: child)],
+                  0,
+                  8,
+                  0,
+                  bottom == null
+                      ? MediaQuery.paddingOf(context).bottom + 24
+                      : 16,
+                ),
+                children: [
+                  for (final child in children) PageWidth(child: child),
+                ],
               ),
             ),
             if (bottom != null)
@@ -187,31 +213,31 @@ class PageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-        child: Row(
-          children: [
-            GlassIconButton(
-              icon: CupertinoIcons.chevron_left,
-              symbol: 'chevron.left',
-              semanticLabel: 'Back',
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: T.heading.copyWith(color: context.pal.ink),
-                ),
-              ),
-            ),
-            if (trailing != null) trailing!,
-          ],
+    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+    child: Row(
+      children: [
+        GlassIconButton(
+          icon: CupertinoIcons.chevron_left,
+          symbol: 'chevron.left',
+          semanticLabel: 'Back',
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
-      );
+        const SizedBox(width: 12),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: T.heading.copyWith(color: context.pal.ink),
+            ),
+          ),
+        ),
+        if (trailing != null) trailing!,
+      ],
+    ),
+  );
 }
 
 /// Centers content and keeps it readable on wide screens
@@ -222,14 +248,14 @@ class PageWidth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxPageWidth),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(width: double.infinity, child: child),
-          ),
-        ),
-      );
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: maxPageWidth),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
+    ),
+  );
 }
 
 class QuestCard extends StatelessWidget {
@@ -278,21 +304,21 @@ class _PressableState extends State<Pressable> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => setState(() => _down = true),
-          onTapUp: (_) => setState(() => _down = false),
-          onTapCancel: () => setState(() => _down = false),
-          onTap: widget.onTap,
-          child: AnimatedScale(
-            scale: _down ? .97 : 1,
-            duration: const Duration(milliseconds: 120),
-            curve: Curves.easeOut,
-            child: widget.child,
-          ),
-        ),
-      );
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _down = true),
+      onTapUp: (_) => setState(() => _down = false),
+      onTapCancel: () => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? .97 : 1,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    ),
+  );
 }
 
 /// The blue feature card with waves
@@ -332,7 +358,7 @@ class _HeroPainter extends CustomPainter {
           colors: pal.hero,
         ).createShader(rect),
     );
-    drawWaves(canvas, size, const Color(0x12FFFFFF), .45);
+    drawWaves(canvas, size, const Color(0x0DFFFFFF), .45);
   }
 
   @override
@@ -356,13 +382,23 @@ class IconTile extends StatelessWidget {
         color: filled ? pal.accent : pal.soft,
         borderRadius: BorderRadius.circular(size * .3),
       ),
-      child: Icon(icon, size: size * .54, color: filled ? pal.onAccent : pal.accent),
+      child: Icon(
+        icon,
+        size: size * .54,
+        color: filled ? pal.onAccent : pal.accent,
+      ),
     );
   }
 }
 
 class ProgressBar extends StatelessWidget {
-  const ProgressBar(this.value, {super.key, this.height = 6, this.color, this.track});
+  const ProgressBar(
+    this.value, {
+    super.key,
+    this.height = 6,
+    this.color,
+    this.track,
+  });
 
   final double value;
   final double height;
@@ -424,7 +460,11 @@ class ProgressRing extends StatelessWidget {
         duration: const Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
         builder: (_, v, child) => CustomPaint(
-          painter: RingPainter([(v, color ?? pal.accent)], track ?? pal.soft, stroke),
+          painter: RingPainter(
+            [(v, color ?? pal.accent)],
+            track ?? pal.soft,
+            stroke,
+          ),
           child: Center(child: child),
         ),
         child: child,
@@ -470,19 +510,22 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(text, style: T.heading.copyWith(color: context.pal.ink)),
-              ),
+    padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              text,
+              style: T.heading.copyWith(color: context.pal.ink),
             ),
-            if (trailing != null) trailing!,
-          ],
+          ),
         ),
-      );
+        if (trailing != null) trailing!,
+      ],
+    ),
+  );
 }
 
 /// A coin amount with the coin icon
@@ -501,7 +544,14 @@ class CoinText extends StatelessWidget {
       children: [
         Icon(CupertinoIcons.money_dollar_circle_fill, size: size + 2, color: c),
         const SizedBox(width: 4),
-        Text(text, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: c)),
+        Text(
+          text,
+          style: TextStyle(
+            fontSize: size,
+            fontWeight: FontWeight.w700,
+            color: c,
+          ),
+        ),
       ],
     );
   }
@@ -516,31 +566,33 @@ class CardGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          final columns = max(1, (box.maxWidth + 10) ~/ (minWidth + 10));
-          return Column(
-            children: [
-              for (var row = 0; row < children.length; row += columns)
-                Padding(
-                  padding: EdgeInsets.only(top: row == 0 ? 0 : 10),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = row; i < row + columns; i++) ...[
-                          if (i > row) const SizedBox(width: 10),
-                          Expanded(
-                            child: i < children.length ? children[i] : const SizedBox(),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+    builder: (context, box) {
+      final columns = max(1, (box.maxWidth + 10) ~/ (minWidth + 10));
+      return Column(
+        children: [
+          for (var row = 0; row < children.length; row += columns)
+            Padding(
+              padding: EdgeInsets.only(top: row == 0 ? 0 : 10),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = row; i < row + columns; i++) ...[
+                      if (i > row) const SizedBox(width: 10),
+                      Expanded(
+                        child: i < children.length
+                            ? children[i]
+                            : const SizedBox(),
+                      ),
+                    ],
+                  ],
                 ),
-            ],
-          );
-        },
+              ),
+            ),
+        ],
       );
+    },
+  );
 }
 
 /// One burst of falling coins and paper. Skipped when Reduce Motion is on.
@@ -551,12 +603,21 @@ class Confetti extends StatefulWidget {
   State<Confetti> createState() => _ConfettiState();
 }
 
-class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin {
-  late final _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+class _ConfettiState extends State<Confetti>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..forward();
   final _bits = List.generate(60, (i) {
     final r = Random(i);
-    return (r.nextDouble(), r.nextDouble() * .35, .7 + r.nextDouble() * .6, r.nextInt(4), r.nextDouble() * 6);
+    return (
+      r.nextDouble(),
+      r.nextDouble() * .35,
+      .7 + r.nextDouble() * .6,
+      r.nextInt(4),
+      r.nextDouble() * 6,
+    );
   });
 
   @override
@@ -586,7 +647,12 @@ class _ConfettiPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final colors = [pal.wave, pal.accent, pal.hero.first, const Color(0xFFFFFFFF)];
+    final colors = [
+      pal.wave,
+      pal.accent,
+      pal.hero.first,
+      const Color(0xFFFFFFFF),
+    ];
     for (final (x, delay, speed, color, spin) in bits) {
       final t = time.value - delay;
       if (t <= 0) continue;
@@ -598,9 +664,19 @@ class _ConfettiPainter extends CustomPainter {
         ..rotate(spin + t * 7);
       final paint = Paint()..color = colors[color];
       if (color.isEven) {
-        canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 11, height: 11 * cos(t * 9 + spin).abs() + 1), paint);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: 11,
+            height: 11 * cos(t * 9 + spin).abs() + 1,
+          ),
+          paint,
+        );
       } else {
-        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 6, height: 11), paint);
+        canvas.drawRect(
+          Rect.fromCenter(center: Offset.zero, width: 6, height: 11),
+          paint,
+        );
       }
       canvas.restore();
     }

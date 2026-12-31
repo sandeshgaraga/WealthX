@@ -110,6 +110,6 @@ const List<ShopItem> shopItems = [
 ];
 
 ShopItem shopItem(String id) => shopItems.firstWhere(
-      (item) => item.id == id,
-      orElse: () => shopItems.first,
-    );
+  (item) => item.id == id,
+  orElse: () => shopItems.first,
+);

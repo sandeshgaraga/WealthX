@@ -7,10 +7,12 @@ import 'dart:ui';
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 
 import '../theme/palette.dart';
 
-bool get _native => PlatformVersion.shouldUseNativeGlass;
+// The package's version check throws on the web
+bool get _native => !kIsWeb && PlatformVersion.shouldUseNativeGlass;
 
 class Glass extends StatelessWidget {
   const Glass({super.key, required this.child, this.radius = 100});
@@ -23,7 +25,9 @@ class Glass extends StatelessWidget {
     if (_native) {
       return LiquidGlassContainer(
         config: LiquidGlassConfig(
-          shape: radius >= 100 ? CNGlassEffectShape.capsule : CNGlassEffectShape.rect,
+          shape: radius >= 100
+              ? CNGlassEffectShape.capsule
+              : CNGlassEffectShape.rect,
           cornerRadius: radius >= 100 ? null : radius,
         ),
         child: child,
@@ -133,7 +137,10 @@ class GlassButton extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: T.label.copyWith(color: color, fontSize: compact ? 14 : 16),
+              style: T.label.copyWith(
+                color: color,
+                fontSize: compact ? 14 : 16,
+              ),
             ),
           ),
         ],
@@ -214,12 +221,42 @@ class GlassSegments extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) => CNSegmentedControl(
+  Widget build(BuildContext context) {
+    if (_native) {
+      return CNSegmentedControl(
         labels: labels,
         selectedIndex: selected,
         onValueChanged: onChanged,
         height: 36,
       );
+    }
+    final pal = context.pal;
+    return SizedBox(
+      width: double.infinity,
+      child: CupertinoSlidingSegmentedControl<int>(
+        groupValue: selected,
+        backgroundColor: pal.soft,
+        thumbColor: pal.accent,
+        padding: const EdgeInsets.all(3),
+        onValueChanged: (i) => onChanged(i!),
+        children: {
+          for (final (i, label) in labels.indexed)
+            i: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Text(
+                label,
+                maxLines: 1,
+                textScaler: TextScaler.noScaling,
+                style: T.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: i == selected ? pal.onAccent : pal.ink,
+                ),
+              ),
+            ),
+        },
+      ),
+    );
+  }
 }
 
 /// A labelled native slider
@@ -251,7 +288,9 @@ class GlassSlider extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Flexible(child: Text(label, style: T.small.copyWith(color: pal.muted))),
+            Flexible(
+              child: Text(label, style: T.small.copyWith(color: pal.muted)),
+            ),
             Text(valueLabel, style: T.label.copyWith(color: pal.ink)),
           ],
         ),
@@ -367,7 +406,12 @@ class GlassTabScaffold extends StatelessWidget {
               Text(
                 tab.label,
                 textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: color),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  height: 1.15,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
               ),
             ],
           ),

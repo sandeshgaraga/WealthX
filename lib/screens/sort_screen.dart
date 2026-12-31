@@ -105,18 +105,27 @@ class _SortScreenState extends State<SortScreen> {
           children: [
             PageBar(
               title: 'Need or Want?',
-              trailing: Text('$_score', style: T.title.copyWith(color: pal.ink)),
+              trailing: Text(
+                '$_score',
+                style: T.title.copyWith(color: pal.ink),
+              ),
             ),
             PageWidth(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: ProgressBar(_left / _seconds, color: _left <= 10 ? pal.bad : null),
+                child: ProgressBar(
+                  _left / _seconds,
+                  color: _left <= 10 ? pal.bad : null,
+                ),
               ),
             ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 380, maxHeight: 340),
+                  constraints: const BoxConstraints(
+                    maxWidth: 380,
+                    maxHeight: 340,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: _running ? _card(pal) : _intro(pal),
@@ -129,7 +138,9 @@ class _SortScreenState extends State<SortScreen> {
               child: _running && _last != null
                   ? Text(
                       '${_last!.name}: ${_last!.isNeed ? 'need' : 'want'}',
-                      style: T.label.copyWith(color: _lastRight! ? pal.good : pal.bad),
+                      style: T.label.copyWith(
+                        color: _lastRight! ? pal.good : pal.bad,
+                      ),
                     )
                   : null,
             ),
@@ -159,7 +170,10 @@ class _SortScreenState extends State<SortScreen> {
                           ),
                         ],
                       )
-                    : GlassButton(label: _over ? 'Play again' : 'Start', onPressed: _start),
+                    : GlassButton(
+                        label: _over ? 'Play again' : 'Start',
+                        onPressed: _start,
+                      ),
               ),
             ),
           ],
@@ -176,7 +190,12 @@ class _SortScreenState extends State<SortScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              IconTile(_over ? CupertinoIcons.star_fill : CupertinoIcons.arrow_right_arrow_left, size: 60),
+              IconTile(
+                _over
+                    ? CupertinoIcons.star_fill
+                    : CupertinoIcons.arrow_right_arrow_left,
+                size: 60,
+              ),
               const SizedBox(height: 14),
               Text(
                 _over ? 'You scored $_score' : 'Is it a need or a want?',
@@ -187,8 +206,8 @@ class _SortScreenState extends State<SortScreen> {
               Text(
                 _over
                     ? _score >= best && _score > 0
-                        ? 'That is your best round yet.'
-                        : 'Your best is $best.'
+                          ? 'That is your best round yet.'
+                          : 'Your best is $best.'
                     : 'Swipe right for a need, left for a want. You have $_seconds seconds, and a miss costs a point.',
                 textAlign: TextAlign.center,
                 style: T.body.copyWith(color: pal.muted),
@@ -210,7 +229,8 @@ class _SortScreenState extends State<SortScreen> {
       onHorizontalDragUpdate: (d) => setState(() => _drag += d.delta.dx),
       onHorizontalDragEnd: (d) {
         final throwSpeed = d.primaryVelocity ?? 0;
-        if (_drag.abs() > 80 || (throwSpeed.abs() > 600 && throwSpeed * _drag > 0)) {
+        if (_drag.abs() > 80 ||
+            (throwSpeed.abs() > 600 && throwSpeed * _drag > 0)) {
           _sort(_drag > 0);
         } else {
           setState(() => _drag = 0);
@@ -225,7 +245,8 @@ class _SortScreenState extends State<SortScreen> {
             tween: Tween(begin: .9, end: 1),
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOut,
-            builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+            builder: (_, scale, child) =>
+                Transform.scale(scale: scale, child: child),
             child: HeroCard(
               child: SizedBox.expand(
                 child: Column(

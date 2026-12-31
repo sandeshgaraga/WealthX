@@ -30,7 +30,11 @@ class _ShellState extends State<Shell> {
     QuestTab('Play', CupertinoIcons.gamecontroller_fill, 'gamecontroller.fill'),
     QuestTab('Goals', CupertinoIcons.scope, 'target'),
     QuestTab('Shop', CupertinoIcons.bag_fill, 'bag.fill'),
-    QuestTab('Me', CupertinoIcons.person_crop_circle_fill, 'person.crop.circle.fill'),
+    QuestTab(
+      'Me',
+      CupertinoIcons.person_crop_circle_fill,
+      'person.crop.circle.fill',
+    ),
   ];
   static const _pages = [
     LearnScreen(),
@@ -56,14 +60,11 @@ class _ShellState extends State<Shell> {
         },
         body: PageStorage(
           bucket: _bucket,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                const _TopBar(),
-                Expanded(child: KeyedSubtree(key: ValueKey(_index), child: _pages[_index])),
-              ],
-            ),
+          child: Stack(
+            children: [
+              KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
+              const Positioned(top: 0, left: 0, right: 0, child: _TopBar()),
+            ],
           ),
         ),
       ),
@@ -78,20 +79,45 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final game = context.watch<GameState>();
-    return PageWidth(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+    return Container(
+      padding: EdgeInsets.only(
+        top: MediaQuery.paddingOf(context).top + 6,
+        bottom: 14,
+      ),
+      // Pages scroll underneath and fade out, so the glass has something to bend
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            pal.skyTop,
+            pal.skyTop.withValues(alpha: .85),
+            pal.skyTop.withValues(alpha: 0),
+          ],
+          stops: const [0, .6, 1],
+        ),
+      ),
+      child: PageWidth(
         child: Row(
           children: [
-            Image.asset('assets/images/mark.png', width: 32, excludeFromSemantics: true),
+            Image.asset(
+              'assets/images/mark.png',
+              width: 32,
+              excludeFromSemantics: true,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'MoneyQuest',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-                style: T.heading.copyWith(color: pal.ink, fontWeight: FontWeight.w800),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.2),
+                style: T.heading.copyWith(
+                  color: pal.ink,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
             StatPill(
@@ -144,7 +170,9 @@ class StatPill extends StatelessWidget {
               const SizedBox(width: 5),
               Text(
                 '$value',
-                textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.3),
                 style: T.label.copyWith(
                   color: pal.ink,
                   fontWeight: FontWeight.w700,
@@ -168,10 +196,13 @@ class TabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        key: PageStorageKey(name),
-        padding: EdgeInsets.only(top: 6, bottom: MediaQuery.paddingOf(context).bottom + 28),
-        children: [for (final child in children) PageWidth(child: child)],
-      );
+    key: PageStorageKey(name),
+    padding: EdgeInsets.only(
+      top: MediaQuery.paddingOf(context).top + 58,
+      bottom: MediaQuery.paddingOf(context).bottom + 28,
+    ),
+    children: [for (final child in children) PageWidth(child: child)],
+  );
 }
 
 class PageTitle extends StatelessWidget {
@@ -181,17 +212,17 @@ class PageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 6, 2, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: T.title.copyWith(color: context.pal.ink)),
-            ),
-            const SizedBox(height: 3),
-            Text(subtitle, style: T.body.copyWith(color: context.pal.muted)),
-          ],
+    padding: const EdgeInsets.fromLTRB(2, 6, 2, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: T.title.copyWith(color: context.pal.ink)),
         ),
-      );
+        const SizedBox(height: 3),
+        Text(subtitle, style: T.body.copyWith(color: context.pal.muted)),
+      ],
+    ),
+  );
 }

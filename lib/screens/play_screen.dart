@@ -24,7 +24,10 @@ class PlayScreen extends StatelessWidget {
     return TabPage(
       name: 'play',
       children: [
-        const PageTitle('Play', 'Quick games, plus tools for real money choices.'),
+        const PageTitle(
+          'Play',
+          'Quick games, plus tools for real money choices.',
+        ),
         const DailyCard(),
         const SectionTitle('Games'),
         CardGrid(
@@ -33,7 +36,9 @@ class PlayScreen extends StatelessWidget {
             _Row(
               icon: CupertinoIcons.arrow_right_arrow_left,
               title: 'Need or Want?',
-              text: best > 0 ? 'Best round: $best sorted' : 'Sort as many as you can in 45 seconds.',
+              text: best > 0
+                  ? 'Best round: $best sorted'
+                  : 'Sort as many as you can in 45 seconds.',
               page: () => const SortScreen(),
             ),
             _Row(
@@ -71,7 +76,12 @@ class PlayScreen extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.title, required this.text, required this.page});
+  const _Row({
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.page,
+  });
 
   final IconData icon;
   final String title, text;

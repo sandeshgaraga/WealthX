@@ -102,31 +102,31 @@ class SavingsGoal {
   }
 
   SavingsGoal withSaved(double value) => SavingsGoal(
-        id: id,
-        name: name,
-        icon: icon,
-        target: target,
-        weekly: weekly,
-        saved: value,
-      );
+    id: id,
+    name: name,
+    icon: icon,
+    target: target,
+    weekly: weekly,
+    saved: value,
+  );
 
   Map<String, Object> toJson() => {
-        'id': id,
-        'name': name,
-        'icon': icon,
-        'target': target,
-        'saved': saved,
-        'weekly': weekly,
-      };
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'target': target,
+    'saved': saved,
+    'weekly': weekly,
+  };
 
   factory SavingsGoal.fromJson(Map<String, dynamic> json) => SavingsGoal(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        icon: json['icon'] as int,
-        target: (json['target'] as num).toDouble(),
-        saved: (json['saved'] as num).toDouble(),
-        weekly: (json['weekly'] as num).toDouble(),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    icon: json['icon'] as int,
+    target: (json['target'] as num).toDouble(),
+    saved: (json['saved'] as num).toDouble(),
+    weekly: (json['weekly'] as num).toDouble(),
+  );
 }
 
 /// An achievement on the profile

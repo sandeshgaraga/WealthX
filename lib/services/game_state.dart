@@ -18,7 +18,7 @@ enum AppearanceMode { system, light, dark }
 /// carries over.
 class GameState extends ChangeNotifier {
   GameState(this._prefs, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now {
+    : _clock = clock ?? DateTime.now {
     _load();
   }
 
@@ -35,7 +35,7 @@ class GameState extends ChangeNotifier {
     'Penny Finder',
     'Coin Collector',
     'Smart Saver',
-    'Budget Builder',
+    'Budget Boss',
     'Goal Getter',
     'Credit Captain',
     'Market Explorer',
@@ -96,8 +96,9 @@ class GameState extends ChangeNotifier {
       for (final goal in jsonDecode(_prefs.getString('goals') ?? '[]') as List)
         SavingsGoal.fromJson(goal as Map<String, dynamic>),
     ];
-    _activity = (jsonDecode(_prefs.getString('activity') ?? '{}') as Map)
-        .map((key, value) => MapEntry(key as String, value as int));
+    _activity = (jsonDecode(_prefs.getString('activity') ?? '{}') as Map).map(
+      (key, value) => MapEntry(key as String, value as int),
+    );
   }
 
   Set<String> _set(String key) => (_prefs.getStringList(key) ?? []).toSet();
@@ -141,9 +142,11 @@ class GameState extends ChangeNotifier {
     if (_lastDay == null) return null;
     final last = DateTime.parse(_lastDay!);
     final now = _clock();
-    return DateTime.utc(now.year, now.month, now.day)
-        .difference(DateTime.utc(last.year, last.month, last.day))
-        .inDays;
+    return DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(last.year, last.month, last.day)).inDays;
   }
 
   /// Days played in a row, or 0 once the streak has been missed
@@ -215,7 +218,8 @@ class GameState extends ChangeNotifier {
   // --- Learning -------------------------------------------------------------
 
   double topicProgress(Topic topic) {
-    final done = topic.flashCards.where((c) => cardsSeen.contains(c.id)).length +
+    final done =
+        topic.flashCards.where((c) => cardsSeen.contains(c.id)).length +
         topic.questions.where((q) => mastered.contains(q.id)).length;
     return done / (topic.flashCards.length + topic.questions.length);
   }
@@ -247,7 +251,11 @@ class GameState extends ChangeNotifier {
     return earned;
   }
 
-  void finishQuiz({required int score, required int total, bool daily = false}) {
+  void finishQuiz({
+    required int score,
+    required int total,
+    bool daily = false,
+  }) {
     quizzesDone++;
     _earn('first_quiz');
     if (score == total) _earn('perfect');
@@ -321,10 +329,10 @@ class GameState extends ChangeNotifier {
       (item.cost == 0 || purchased.contains(item.id));
 
   bool isActive(ShopItem item) => switch (item.type) {
-        ShopItemType.theme => item.id == 'theme_$themeName',
-        ShopItemType.avatar => item.id == avatar,
-        ShopItemType.powerUp => false,
-      };
+    ShopItemType.theme => item.id == 'theme_$themeName',
+    ShopItemType.avatar => item.id == avatar,
+    ShopItemType.powerUp => false,
+  };
 
   bool buy(ShopItem item) {
     if (owns(item) || coins < item.cost) return false;
@@ -429,8 +437,22 @@ class GameState extends ChangeNotifier {
     };
     badges.add('master');
     goals = const [
-      SavingsGoal(id: 's1', name: 'Headphones', icon: 3, target: 120, saved: 84, weekly: 12),
-      SavingsGoal(id: 's2', name: 'Summer trip', icon: 4, target: 400, saved: 90, weekly: 20),
+      SavingsGoal(
+        id: 's1',
+        name: 'Headphones',
+        icon: 3,
+        target: 120,
+        saved: 84,
+        weekly: 12,
+      ),
+      SavingsGoal(
+        id: 's2',
+        name: 'Summer trip',
+        icon: 4,
+        target: 400,
+        saved: 90,
+        weekly: 20,
+      ),
     ];
     _commit();
   }

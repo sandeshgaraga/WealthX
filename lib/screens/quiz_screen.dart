@@ -15,7 +15,8 @@ import '../widgets/ui.dart';
 
 /// A question with its answers in a fresh order
 class _Asked {
-  _Asked(this.question) : order = List.generate(question.options.length, (i) => i) {
+  _Asked(this.question)
+    : order = List.generate(question.options.length, (i) => i) {
     // "Both A and C" only makes sense in the original order
     if (!question.options.any((o) => o.startsWith('Both '))) order.shuffle();
   }
@@ -57,7 +58,8 @@ class _QuizScreenState extends State<QuizScreen> {
   _Asked get _now => _quiz[_index];
   int get _score => _quiz.where((q) => q.right).length;
 
-  List<_Asked> _deal() => ([...widget.questions]..shuffle()).map(_Asked.new).toList();
+  List<_Asked> _deal() =>
+      ([...widget.questions]..shuffle()).map(_Asked.new).toList();
 
   @override
   void dispose() {
@@ -94,7 +96,11 @@ class _QuizScreenState extends State<QuizScreen> {
   void _hint() {
     if (_now.answered || _now.hidden.isNotEmpty) return;
     if (!context.read<GameState>().useHint()) {
-      showNote(context, 'No hints left. Get more in the shop.', icon: CupertinoIcons.lightbulb);
+      showNote(
+        context,
+        'No hints left. Get more in the shop.',
+        icon: CupertinoIcons.lightbulb,
+      );
       return;
     }
     HapticFeedback.lightImpact();
@@ -112,16 +118,17 @@ class _QuizScreenState extends State<QuizScreen> {
       return;
     }
     context.read<GameState>().finishQuiz(
-          score: _score,
-          total: _quiz.length,
-          daily: widget.daily,
-        );
+      score: _score,
+      total: _quiz.length,
+      daily: widget.daily,
+    );
     showNewBadges(context);
     setState(() => _finished = true);
   }
 
   @override
-  Widget build(BuildContext context) => _finished ? _results(context) : _question(context);
+  Widget build(BuildContext context) =>
+      _finished ? _results(context) : _question(context);
 
   Widget _question(BuildContext context) {
     final pal = context.pal;
@@ -139,13 +146,17 @@ class _QuizScreenState extends State<QuizScreen> {
                 symbol: 'lightbulb.fill',
                 prominent: false,
                 compact: true,
-                onPressed: asked.answered || asked.hidden.isNotEmpty ? null : _hint,
+                onPressed: asked.answered || asked.hidden.isNotEmpty
+                    ? null
+                    : _hint,
               ),
             ),
             PageWidth(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: ProgressBar((_index + (asked.answered ? 1 : 0)) / _quiz.length),
+                child: ProgressBar(
+                  (_index + (asked.answered ? 1 : 0)) / _quiz.length,
+                ),
               ),
             ),
             Expanded(
@@ -169,14 +180,20 @@ class _QuizScreenState extends State<QuizScreen> {
                             if (game.answerStreak >= 2)
                               Text(
                                 '${game.answerStreak} right in a row',
-                                style: T.small.copyWith(color: pal.accent, fontWeight: FontWeight.w700),
+                                style: T.small.copyWith(
+                                  color: pal.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                           ],
                         ),
                         const SizedBox(height: 6),
                         Text(
                           asked.question.question,
-                          style: T.heading.copyWith(fontSize: 21, color: pal.ink),
+                          style: T.heading.copyWith(
+                            fontSize: 21,
+                            color: pal.ink,
+                          ),
                         ),
                         const SizedBox(height: 18),
                         for (final option in asked.order)
@@ -185,7 +202,8 @@ class _QuizScreenState extends State<QuizScreen> {
                             state: _stateOf(asked, option),
                             onTap: () => _pick(option),
                           ),
-                        if (asked.answered) _Feedback(asked: asked, coins: _coinsForLast),
+                        if (asked.answered)
+                          _Feedback(asked: asked, coins: _coinsForLast),
                       ],
                     ),
                   ),
@@ -196,7 +214,9 @@ class _QuizScreenState extends State<QuizScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 14),
                 child: GlassButton(
-                  label: _index == _quiz.length - 1 ? 'See your score' : 'Next question',
+                  label: _index == _quiz.length - 1
+                      ? 'See your score'
+                      : 'Next question',
                   onPressed: asked.answered ? _next : null,
                 ),
               ),
@@ -222,10 +242,10 @@ class _QuizScreenState extends State<QuizScreen> {
     final message = share == 1
         ? 'Perfect score. You are a money master!'
         : share >= .8
-            ? 'Great job. You know this well.'
-            : share >= .6
-                ? 'Good effort. One more round and you have it.'
-                : 'Keep going. Every try teaches you something.';
+        ? 'Great job. You know this well.'
+        : share >= .6
+        ? 'Good effort. One more round and you have it.'
+        : 'Keep going. Every try teaches you something.';
     final missed = _quiz.where((q) => !q.right).toList();
     return Stack(
       children: [
@@ -287,11 +307,19 @@ class _QuizScreenState extends State<QuizScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(item.question.question, style: T.label.copyWith(color: pal.ink)),
+                        Text(
+                          item.question.question,
+                          style: T.label.copyWith(color: pal.ink),
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          item.question.options[item.question.correctAnswerIndex],
-                          style: T.body.copyWith(color: pal.good, fontWeight: FontWeight.w600),
+                          item.question.options[item
+                              .question
+                              .correctAnswerIndex],
+                          style: T.body.copyWith(
+                            color: pal.good,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -329,14 +357,25 @@ class _Option extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       decoration: BoxDecoration(
-        color: color == null ? pal.card : Color.alphaBlend(color.withValues(alpha: .13), pal.card),
+        color: color == null
+            ? pal.card
+            : Color.alphaBlend(color.withValues(alpha: .13), pal.card),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color ?? pal.line, width: color == null ? 1 : 1.5),
+        border: Border.all(
+          color: color ?? pal.line,
+          width: color == null ? 1 : 1.5,
+        ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(text, style: T.label.copyWith(color: pal.ink, fontWeight: FontWeight.w500)),
+            child: Text(
+              text,
+              style: T.label.copyWith(
+                color: pal.ink,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
           if (color != null) ...[
             const SizedBox(width: 8),
@@ -346,7 +385,9 @@ class _Option extends StatelessWidget {
                   : CupertinoIcons.xmark_circle_fill,
               size: 22,
               color: color,
-              semanticLabel: state == _OptionState.right ? 'Right answer' : 'Wrong answer',
+              semanticLabel: state == _OptionState.right
+                  ? 'Right answer'
+                  : 'Wrong answer',
             ),
           ],
         ],
@@ -361,7 +402,9 @@ class _Option extends StatelessWidget {
           _OptionState.faded => .6,
           _ => 1,
         },
-        child: state == _OptionState.open ? Pressable(onTap: onTap, child: box) : box,
+        child: state == _OptionState.open
+            ? Pressable(onTap: onTap, child: box)
+            : box,
       ),
     );
   }
@@ -386,13 +429,19 @@ class _Feedback extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(asked.right ? 'Correct!' : 'Not quite', style: T.heading.copyWith(color: color)),
+                  child: Text(
+                    asked.right ? 'Correct!' : 'Not quite',
+                    style: T.heading.copyWith(color: color),
+                  ),
                 ),
                 if (asked.right) CoinText('+$coins', size: 15),
               ],
             ),
             const SizedBox(height: 4),
-            Text(asked.question.explanation, style: T.body.copyWith(color: pal.ink)),
+            Text(
+              asked.question.explanation,
+              style: T.body.copyWith(color: pal.ink),
+            ),
           ],
         ),
       ),

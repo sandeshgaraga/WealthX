@@ -47,7 +47,7 @@ final List<Topic> sampleTopics = [
           'To have money for emergencies and goals',
           'To buy things immediately',
           'To show off to friends',
-          'Saving money is not important'
+          'Saving money is not important',
         ],
         correctAnswerIndex: 0,
         explanation:
@@ -60,7 +60,7 @@ final List<Topic> sampleTopics = [
           'Money you owe to someone',
           'Extra money the bank pays you',
           'A fee for using a bank account',
-          'Money you spend on entertainment'
+          'Money you spend on entertainment',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -73,7 +73,7 @@ final List<Topic> sampleTopics = [
           'Only when you have extra money',
           'Regularly, like every week or month',
           'Never, one-time savings is enough',
-          'Only on special occasions'
+          'Only on special occasions',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -86,7 +86,7 @@ final List<Topic> sampleTopics = [
           'Spend it on fun things',
           'Only use it for real emergencies',
           'Invest it immediately',
-          'Give it all away'
+          'Give it all away',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -99,7 +99,7 @@ final List<Topic> sampleTopics = [
           'A new gaming console or phone',
           'Buying expensive designer clothes weekly',
           'Saving for college',
-          'Both A and C are good goals'
+          'Both A and C are good goals',
         ],
         correctAnswerIndex: 3,
         explanation:
@@ -147,7 +147,7 @@ final List<Topic> sampleTopics = [
           'To spend as much money as possible',
           'To track income and expenses to control spending',
           'To make money disappear',
-          'To impress other people'
+          'To impress other people',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -160,7 +160,7 @@ final List<Topic> sampleTopics = [
           'Buying groceries',
           'Paying for electricity',
           'Earning allowance from parents',
-          'Watching movies'
+          'Watching movies',
         ],
         correctAnswerIndex: 2,
         explanation:
@@ -173,7 +173,7 @@ final List<Topic> sampleTopics = [
           'Entertainment and fun',
           'Savings and investments',
           'Needs like food and housing',
-          'Gifts for friends'
+          'Gifts for friends',
         ],
         correctAnswerIndex: 2,
         explanation: 'Needs (50%) are essential things you must have to live!',
@@ -185,7 +185,7 @@ final List<Topic> sampleTopics = [
           'Ignore it and keep spending',
           'Borrow money from friends',
           'Review your budget and reduce spending',
-          'Just hope it fixes itself'
+          'Just hope it fixes itself',
         ],
         correctAnswerIndex: 2,
         explanation:
@@ -198,7 +198,7 @@ final List<Topic> sampleTopics = [
           'Never, set it once and forget it',
           'Once a year',
           'Monthly or as needed',
-          'Only when you have a problem'
+          'Only when you have a problem',
         ],
         correctAnswerIndex: 2,
         explanation:
@@ -248,7 +248,7 @@ final List<Topic> sampleTopics = [
           'A new video game',
           'A vacation trip',
           'Food to eat',
-          'A designer backpack'
+          'A designer backpack',
         ],
         correctAnswerIndex: 2,
         explanation: 'Food is a need - you cannot survive without eating!',
@@ -260,7 +260,7 @@ final List<Topic> sampleTopics = [
           'A warm bed to sleep in',
           'Drinking water',
           'The latest smartphone model',
-          'Shelter from bad weather'
+          'Shelter from bad weather',
         ],
         correctAnswerIndex: 2,
         explanation:
@@ -273,7 +273,7 @@ final List<Topic> sampleTopics = [
           'Always buy wants first',
           'Ignore needs and focus on wants',
           'Satisfy needs before spending on wants',
-          'Never buy anything'
+          'Never buy anything',
         ],
         correctAnswerIndex: 2,
         explanation:
@@ -286,7 +286,7 @@ final List<Topic> sampleTopics = [
           'Planning your purchases carefully',
           'Buying something suddenly without thinking',
           'Saving money for later',
-          'Comparing prices before buying'
+          'Comparing prices before buying',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -344,7 +344,7 @@ final List<Topic> sampleTopics = [
           'Borrowing money to pay back later',
           'Giving money away',
           'Losing all your savings',
-          'Never spending money'
+          'Never spending money',
         ],
         correctAnswerIndex: 0,
         explanation:
@@ -357,7 +357,7 @@ final List<Topic> sampleTopics = [
           'To be mean to customers',
           'Because the bank is lending you money',
           'To make prices higher',
-          'By random chance'
+          'By random chance',
         ],
         correctAnswerIndex: 1,
         explanation: 'Interest is the cost of borrowing money from the bank!',
@@ -369,7 +369,7 @@ final List<Topic> sampleTopics = [
           'Never use credit',
           'Pay your debts on time',
           'Use credit cards for everything',
-          'Ignore your bills'
+          'Ignore your bills',
         ],
         correctAnswerIndex: 1,
         explanation: 'Paying on time is the key to building good credit!',
@@ -389,7 +389,7 @@ final List<Topic> sampleTopics = [
           'How much money you have',
           'A number that shows if you can repay borrowed money',
           'Your age in numbers',
-          'How many friends you have'
+          'How many friends you have',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -438,7 +438,7 @@ final List<Topic> sampleTopics = [
           'Saving money for college',
           'Saving \$50 for a new game in 3 months',
           'Building a career',
-          'Buying a house'
+          'Buying a house',
         ],
         correctAnswerIndex: 1,
         explanation: 'Short-term goals are achievable within a year!',
@@ -450,7 +450,7 @@ final List<Topic> sampleTopics = [
           'It is written down',
           'It is Specific, Measurable, Achievable, Relevant, and Time-bound',
           'It is always about saving',
-          'It is about spending money'
+          'It is about spending money',
         ],
         correctAnswerIndex: 1,
         explanation: 'SMART goals are clear and have a deadline!',
@@ -462,7 +462,7 @@ final List<Topic> sampleTopics = [
           'To complicate your life',
           'To give direction to your spending and saving',
           'Because adults say so',
-          'It is not important'
+          'It is not important',
         ],
         correctAnswerIndex: 1,
         explanation:
@@ -484,7 +484,7 @@ final List<Topic> sampleTopics = [
           'How much money you spend',
           'The difference between what you own and what you owe',
           'Your salary',
-          'How many things you have'
+          'How many things you have',
         ],
         correctAnswerIndex: 1,
         explanation:

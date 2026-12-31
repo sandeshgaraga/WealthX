@@ -35,16 +35,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
-                28, 24, 28, 24 + MediaQuery.viewInsetsOf(context).bottom),
+              28,
+              24,
+              28,
+              24 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 380),
               child: Column(
                 children: [
-                  Image.asset('assets/images/mark.png', width: 124, semanticLabel: 'MoneyQuest logo'),
+                  Image.asset(
+                    'assets/images/mark.png',
+                    width: 124,
+                    semanticLabel: 'MoneyQuest logo',
+                  ),
                   const SizedBox(height: 22),
-                  Text('MoneyQuest', style: T.title.copyWith(fontSize: 36, color: pal.ink)),
+                  Text(
+                    'MoneyQuest',
+                    style: T.title.copyWith(fontSize: 36, color: pal.ink),
+                  ),
                   const SizedBox(height: 4),
-                  Text('by CapitalIQ', style: T.label.copyWith(color: pal.accent)),
+                  Text(
+                    'by CapitalIQ',
+                    style: T.label.copyWith(color: pal.accent),
+                  ),
                   const SizedBox(height: 14),
                   Text(
                     'Learn how money works, one quest at a time.',
@@ -102,7 +116,10 @@ class QuestTextField extends StatelessWidget {
           ? null
           : Padding(
               padding: const EdgeInsets.only(left: 14),
-              child: Text(prefix!, style: T.body.copyWith(fontSize: 16, color: pal.muted)),
+              child: Text(
+                prefix!,
+                style: T.body.copyWith(fontSize: 16, color: pal.muted),
+              ),
             ),
       style: T.body.copyWith(fontSize: 16, color: pal.ink),
       placeholderStyle: T.body.copyWith(fontSize: 16, color: pal.muted),

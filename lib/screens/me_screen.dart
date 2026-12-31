@@ -26,14 +26,16 @@ class MeScreen extends StatelessWidget {
     return TabPage(
       name: 'me',
       children: [
-        const SizedBox(height: 6),
         HeroCard(
           child: Row(
             children: [
               Container(
                 width: 62,
                 height: 62,
-                decoration: const BoxDecoration(color: Color(0xFFFFFFFF), shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFFFFF),
+                  shape: BoxShape.circle,
+                ),
                 child: Icon(game.avatarIcon, size: 32, color: pal.hero[1]),
               ),
               const SizedBox(width: 14),
@@ -43,7 +45,10 @@ class MeScreen extends StatelessWidget {
                   children: [
                     Text(
                       game.name.isEmpty ? 'Explorer' : game.name,
-                      style: T.title.copyWith(fontSize: 22, color: const Color(0xFFFFFFFF)),
+                      style: T.title.copyWith(
+                        fontSize: 22,
+                        color: const Color(0xFFFFFFFF),
+                      ),
                     ),
                     Text(
                       'Level ${game.level}, ${game.levelName}',
@@ -97,7 +102,10 @@ class MeScreen extends StatelessWidget {
         ),
         CardGrid(
           minWidth: 100,
-          children: [for (final b in questBadges) _BadgeCard(b, game.badges.contains(b.id))],
+          children: [
+            for (final b in questBadges)
+              _BadgeCard(b, game.badges.contains(b.id)),
+          ],
         ),
         const SectionTitle('Settings'),
         QuestCard(
@@ -107,19 +115,29 @@ class MeScreen extends StatelessWidget {
               Text('Appearance', style: T.label.copyWith(color: pal.ink)),
               const SizedBox(height: 8),
               if (game.themeName == 'dark')
-                Text('Midnight is always dark. Pick another theme in the shop to change this.',
-                    style: T.small.copyWith(color: pal.muted))
+                Text(
+                  'Midnight is always dark. Pick another theme in the shop to change this.',
+                  style: T.small.copyWith(color: pal.muted),
+                )
               else
                 GlassSegments(
                   labels: const ['Automatic', 'Light', 'Dark'],
                   selected: game.appearance.index,
-                  onChanged: (i) => game.setAppearance(AppearanceMode.values[i]),
+                  onChanged: (i) =>
+                      game.setAppearance(AppearanceMode.values[i]),
                 ),
-              Container(height: 1, color: pal.line, margin: const EdgeInsets.symmetric(vertical: 14)),
+              Container(
+                height: 1,
+                color: pal.line,
+                margin: const EdgeInsets.symmetric(vertical: 14),
+              ),
               Row(
                 children: [
                   Expanded(
-                    child: Text('Your progress stays on this device.', style: T.small.copyWith(color: pal.muted)),
+                    child: Text(
+                      'Your progress stays on this device.',
+                      style: T.small.copyWith(color: pal.muted),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   GlassButton(
@@ -143,9 +161,16 @@ class MeScreen extends StatelessWidget {
           },
           child: Column(
             children: [
-              Image.asset('assets/images/mark.png', width: 40, excludeFromSemantics: true),
+              Image.asset(
+                'assets/images/mark.png',
+                width: 40,
+                excludeFromSemantics: true,
+              ),
               const SizedBox(height: 6),
-              Text('MoneyQuest by CapitalIQ', style: T.label.copyWith(color: pal.ink)),
+              Text(
+                'MoneyQuest by CapitalIQ',
+                style: T.label.copyWith(color: pal.ink),
+              ),
               Text('Version 2.0', style: T.small.copyWith(color: pal.muted)),
             ],
           ),
@@ -155,19 +180,24 @@ class MeScreen extends StatelessWidget {
   }
 
   Widget _stat(Palette pal, String value, String label) => Expanded(
-        child: Column(
-          children: [
-            Text(value, style: T.heading.copyWith(color: pal.ink)),
-            Text(label, textAlign: TextAlign.center, style: T.small.copyWith(fontSize: 12, color: pal.muted)),
-          ],
+    child: Column(
+      children: [
+        Text(value, style: T.heading.copyWith(color: pal.ink)),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: T.small.copyWith(fontSize: 12, color: pal.muted),
         ),
-      );
+      ],
+    ),
+  );
 
   Future<void> _reset(BuildContext context) async {
     final result = await CNAlert.show<bool>(
       context: context,
       title: 'Start over?',
-      message: 'This erases your coins, streak, badges and goals on this device.',
+      message:
+          'This erases your coins, streak, badges and goals on this device.',
       actions: const [
         CNAlertAction(label: 'Cancel', value: false, isCancel: true),
         CNAlertAction(label: 'Erase', value: true, isDestructive: true),
@@ -207,13 +237,25 @@ class _WeekChart extends StatelessWidget {
                     height: 6 + 58 * xp / top,
                     margin: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: xp == 0 ? pal.soft : (i == 6 ? pal.accent : pal.wave.withValues(alpha: .6)),
+                      color: xp == 0
+                          ? pal.soft
+                          : (i == 6
+                                ? pal.accent
+                                : pal.wave.withValues(alpha: .6)),
                       borderRadius: BorderRadius.circular(7),
                     ),
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day.weekday - 1],
+                    const [
+                      'Mon',
+                      'Tue',
+                      'Wed',
+                      'Thu',
+                      'Fri',
+                      'Sat',
+                      'Sun',
+                    ][day.weekday - 1],
                     textScaler: TextScaler.noScaling,
                     style: T.small.copyWith(
                       fontSize: 11,
@@ -250,8 +292,19 @@ class _BadgeCard extends StatelessWidget {
               child: IconTile(badge.icon, size: 42, filled: earned),
             ),
             const SizedBox(height: 8),
-            Text(badge.name, textAlign: TextAlign.center, style: T.small.copyWith(color: pal.ink, fontWeight: FontWeight.w600)),
-            Text(badge.how, textAlign: TextAlign.center, style: T.small.copyWith(fontSize: 12, color: pal.muted)),
+            Text(
+              badge.name,
+              textAlign: TextAlign.center,
+              style: T.small.copyWith(
+                color: pal.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              badge.how,
+              textAlign: TextAlign.center,
+              style: T.small.copyWith(fontSize: 12, color: pal.muted),
+            ),
           ],
         ),
       ),

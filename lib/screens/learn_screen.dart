@@ -42,14 +42,20 @@ class LearnScreen extends StatelessWidget {
                 value: game.levelProgress,
                 size: 50,
                 stroke: 6,
-                child: Text('${game.level}', style: T.heading.copyWith(color: pal.ink)),
+                child: Text(
+                  '${game.level}',
+                  style: T.heading.copyWith(color: pal.ink),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(game.levelName, style: T.label.copyWith(color: pal.ink)),
+                    Text(
+                      game.levelName,
+                      style: T.label.copyWith(color: pal.ink),
+                    ),
                     Text(
                       '${game.xpToNextLevel} XP to level ${game.level + 1}',
                       style: T.small.copyWith(color: pal.muted),
@@ -67,7 +73,9 @@ class LearnScreen extends StatelessWidget {
             style: T.small.copyWith(color: pal.muted),
           ),
         ),
-        CardGrid(children: [for (final topic in sampleTopics) _TopicCard(topic)]),
+        CardGrid(
+          children: [for (final topic in sampleTopics) _TopicCard(topic)],
+        ),
       ],
     );
   }
@@ -84,20 +92,23 @@ class DailyCard extends StatelessWidget {
       onTap: done
           ? null
           : () => openPage(
-                context,
-                QuizScreen(
-                  title: 'Daily challenge',
-                  questions: game.dailyQuestions(),
-                  daily: true,
-                ),
+              context,
+              QuizScreen(
+                title: 'Daily challenge',
+                questions: game.dailyQuestions(),
+                daily: true,
               ),
+            ),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Daily challenge', style: T.heading.copyWith(color: _white)),
+                Text(
+                  'Daily challenge',
+                  style: T.heading.copyWith(color: _white),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   done
@@ -112,9 +123,14 @@ class DailyCard extends StatelessWidget {
           Container(
             width: 46,
             height: 46,
-            decoration: const BoxDecoration(color: _white, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: _white,
+              shape: BoxShape.circle,
+            ),
             child: Icon(
-              done ? CupertinoIcons.checkmark_alt : CupertinoIcons.play_arrow_solid,
+              done
+                  ? CupertinoIcons.checkmark_alt
+                  : CupertinoIcons.play_arrow_solid,
               color: context.pal.hero[1],
               size: 22,
             ),
@@ -144,7 +160,11 @@ class _TopicCard extends StatelessWidget {
             children: [
               IconTile(topic.icon, size: 38),
               if (progress >= 1)
-                Icon(CupertinoIcons.checkmark_seal_fill, size: 20, color: pal.good),
+                Icon(
+                  CupertinoIcons.checkmark_seal_fill,
+                  size: 20,
+                  color: pal.good,
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -171,7 +191,9 @@ class TopicScreen extends StatelessWidget {
     final pal = context.pal;
     final game = context.watch<GameState>();
     final progress = game.topicProgress(topic);
-    final right = topic.questions.where((q) => game.mastered.contains(q.id)).length;
+    final right = topic.questions
+        .where((q) => game.mastered.contains(q.id))
+        .length;
     return QuestPage(
       title: topic.title,
       bottom: Row(
@@ -182,7 +204,8 @@ class TopicScreen extends StatelessWidget {
               icon: CupertinoIcons.rectangle_on_rectangle_angled,
               symbol: 'rectangle.on.rectangle.angled',
               prominent: false,
-              onPressed: () => openPage(context, FlashCardsScreen(topic: topic)),
+              onPressed: () =>
+                  openPage(context, FlashCardsScreen(topic: topic)),
             ),
           ),
           const SizedBox(width: 10),
@@ -207,7 +230,10 @@ class TopicScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(topic.description, style: T.label.copyWith(color: _white, fontSize: 17)),
+                    Text(
+                      topic.description,
+                      style: T.label.copyWith(color: _white, fontSize: 17),
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       '$right of ${topic.questions.length} questions right so far',
@@ -240,7 +266,10 @@ class TopicScreen extends StatelessWidget {
                 children: [
                   Text(card.term, style: T.label.copyWith(color: pal.ink)),
                   const SizedBox(height: 3),
-                  Text(card.definition, style: T.body.copyWith(color: pal.muted)),
+                  Text(
+                    card.definition,
+                    style: T.body.copyWith(color: pal.muted),
+                  ),
                 ],
               ),
             ),

@@ -39,7 +39,10 @@ class GoalsScreen extends StatelessWidget {
     return TabPage(
       name: 'goals',
       children: [
-        const PageTitle('Goals', 'Pick something to save for and watch it get closer.'),
+        const PageTitle(
+          'Goals',
+          'Pick something to save for and watch it get closer.',
+        ),
         if (game.goals.isEmpty)
           QuestCard(
             padding: const EdgeInsets.all(22),
@@ -47,7 +50,10 @@ class GoalsScreen extends StatelessWidget {
               children: [
                 const IconTile(CupertinoIcons.scope, size: 58),
                 const SizedBox(height: 14),
-                Text('What are you saving for?', style: T.heading.copyWith(color: pal.ink)),
+                Text(
+                  'What are you saving for?',
+                  style: T.heading.copyWith(color: pal.ink),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'Reach a goal and earn ${GameState.goalReward} coins.',
@@ -58,7 +64,10 @@ class GoalsScreen extends StatelessWidget {
             ),
           )
         else
-          CardGrid(minWidth: 280, children: [for (final goal in game.goals) _GoalCard(goal)]),
+          CardGrid(
+            minWidth: 280,
+            children: [for (final goal in game.goals) _GoalCard(goal)],
+          ),
         const SizedBox(height: 16),
         GlassButton(
           label: 'New goal',
@@ -79,15 +88,15 @@ class GoalsScreen extends StatelessWidget {
   }
 
   void _openSheet(BuildContext context) => CNBottomSheet.show<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: context.pal.skyBottom,
-        constraints: const BoxConstraints(maxWidth: 560),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-        ),
-        builder: (_) => const _NewGoalSheet(),
-      );
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: context.pal.skyBottom,
+    constraints: const BoxConstraints(maxWidth: 560),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+    ),
+    builder: (_) => const _NewGoalSheet(),
+  );
 }
 
 class _GoalCard extends StatelessWidget {
@@ -100,9 +109,7 @@ class _GoalCard extends StatelessWidget {
       context: context,
       title: 'Add to ${goal.name}',
       message: 'How much did you save?',
-      textFields: const [
-        CNAlertTextField(placeholder: 'Amount in dollars'),
-      ],
+      textFields: const [CNAlertTextField(placeholder: 'Amount in dollars')],
       actions: const [
         CNAlertAction(label: 'Cancel', value: false, isCancel: true),
         CNAlertAction(label: 'Add', value: true, isDefault: true),
@@ -111,7 +118,11 @@ class _GoalCard extends StatelessWidget {
     if (result?.value != true || !context.mounted) return;
     final amount = parseAmount(result!.textFields.firstOrNull ?? '');
     if (amount == null) {
-      showNote(context, 'Type an amount above zero', icon: CupertinoIcons.info_circle_fill);
+      showNote(
+        context,
+        'Type an amount above zero',
+        icon: CupertinoIcons.info_circle_fill,
+      );
       return;
     }
     _save(context, amount);
@@ -120,7 +131,11 @@ class _GoalCard extends StatelessWidget {
   void _save(BuildContext context, double amount) {
     HapticFeedback.mediumImpact();
     if (context.read<GameState>().saveToGoal(goal.id, amount)) {
-      showNote(context, 'Goal reached: ${goal.name}', icon: CupertinoIcons.checkmark_seal_fill);
+      showNote(
+        context,
+        'Goal reached: ${goal.name}',
+        icon: CupertinoIcons.checkmark_seal_fill,
+      );
     }
     showNewBadges(context);
   }
@@ -182,7 +197,10 @@ class _GoalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(goalForecast(goal, DateTime.now()), style: T.small.copyWith(color: pal.muted)),
+          Text(
+            goalForecast(goal, DateTime.now()),
+            style: T.small.copyWith(color: pal.muted),
+          ),
           if (!goal.reached) ...[
             const Spacer(),
             const SizedBox(height: 10),
@@ -190,7 +208,13 @@ class _GoalCard extends StatelessWidget {
               children: [
                 for (final (i, amount) in [5, 10, 25].indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: _chip(pal, '+\$$amount', () => _save(context, amount.toDouble()))),
+                  Expanded(
+                    child: _chip(
+                      pal,
+                      '+\$$amount',
+                      () => _save(context, amount.toDouble()),
+                    ),
+                  ),
                 ],
                 const SizedBox(width: 8),
                 Expanded(child: _chip(pal, 'Other', () => _add(context))),
@@ -203,20 +227,29 @@ class _GoalCard extends StatelessWidget {
   }
 
   Widget _chip(Palette pal, String label, VoidCallback onTap) => Pressable(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: pal.soft, borderRadius: BorderRadius.circular(100)),
-          child: Text(label, maxLines: 1, style: T.small.copyWith(color: pal.accent, fontWeight: FontWeight.w700)),
-        ),
-      );
+    onTap: onTap,
+    child: Container(
+      constraints: const BoxConstraints(minHeight: 44),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pal.soft,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        style: T.small.copyWith(color: pal.accent, fontWeight: FontWeight.w700),
+      ),
+    ),
+  );
 }
 
 /// A positive dollar amount from typed text, or null
 double? parseAmount(String text) {
   final value = double.tryParse(text.replaceAll(RegExp(r'[\s$,]'), ''));
-  return value == null || !value.isFinite || value <= 0 || value > 10000000 ? null : value;
+  return value == null || !value.isFinite || value <= 0 || value > 10000000
+      ? null
+      : value;
 }
 
 class _NewGoalSheet extends StatefulWidget {
@@ -232,7 +265,8 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
   final _weekly = TextEditingController();
   int _icon = 0;
 
-  bool get _ready => _name.text.trim().isNotEmpty && parseAmount(_target.text) != null;
+  bool get _ready =>
+      _name.text.trim().isNotEmpty && parseAmount(_target.text) != null;
 
   @override
   void dispose() {
@@ -244,13 +278,15 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
 
   void _create() {
     final game = context.read<GameState>();
-    game.addGoal(SavingsGoal(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      name: _name.text.trim(),
-      icon: _icon,
-      target: parseAmount(_target.text)!,
-      weekly: parseAmount(_weekly.text) ?? 0,
-    ));
+    game.addGoal(
+      SavingsGoal(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        name: _name.text.trim(),
+        icon: _icon,
+        target: parseAmount(_target.text)!,
+        weekly: parseAmount(_weekly.text) ?? 0,
+      ),
+    );
     showNewBadges(context);
     Navigator.of(context).pop();
   }
@@ -262,22 +298,47 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
     void refresh(String _) => setState(() {});
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        20, 22, 20, 20 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
+        20,
+        22,
+        20,
+        20 +
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('New goal', style: T.title.copyWith(fontSize: 23, color: pal.ink)),
+          Text(
+            'New goal',
+            style: T.title.copyWith(fontSize: 23, color: pal.ink),
+          ),
           const SizedBox(height: 16),
-          QuestTextField(controller: _name, placeholder: 'What is it?', onChanged: refresh),
+          QuestTextField(
+            controller: _name,
+            placeholder: 'What is it?',
+            onChanged: refresh,
+          ),
           const SizedBox(height: 10),
-          QuestTextField(controller: _target, placeholder: 'How much does it cost?', prefix: '\$', keyboardType: number, onChanged: refresh),
+          QuestTextField(
+            controller: _target,
+            placeholder: 'How much does it cost?',
+            prefix: '\$',
+            keyboardType: number,
+            onChanged: refresh,
+          ),
           const SizedBox(height: 10),
-          QuestTextField(controller: _weekly, placeholder: 'Save each week (optional)', prefix: '\$', keyboardType: number, onChanged: refresh),
+          QuestTextField(
+            controller: _weekly,
+            placeholder: 'Save each week (optional)',
+            prefix: '\$',
+            keyboardType: number,
+            onChanged: refresh,
+          ),
           const SizedBox(height: 14),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 4,
+            runSpacing: 4,
             children: [
               for (final (i, icon) in goalIcons.indexed)
                 Semantics(
@@ -285,7 +346,7 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
                   label: 'Icon ${i + 1}',
                   child: Pressable(
                     onTap: () => setState(() => _icon = i),
-                    child: IconTile(icon, size: 44, filled: i == _icon),
+                    child: IconTile(icon, size: 40, filled: i == _icon),
                   ),
                 ),
             ],

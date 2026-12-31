@@ -28,7 +28,10 @@ class _ShopScreenState extends State<ShopScreen> {
     return TabPage(
       name: 'shop',
       children: [
-        const PageTitle('Shop', 'Spend the coins you earn by answering questions.'),
+        const PageTitle(
+          'Shop',
+          'Spend the coins you earn by answering questions.',
+        ),
         GlassSegments(
           labels: const ['Themes', 'Avatars', 'Power-ups'],
           selected: _type.index,
@@ -37,7 +40,8 @@ class _ShopScreenState extends State<ShopScreen> {
         const SizedBox(height: 14),
         CardGrid(
           children: [
-            for (final item in shopItems.where((i) => i.type == _type)) _ItemCard(item),
+            for (final item in shopItems.where((i) => i.type == _type))
+              _ItemCard(item),
           ],
         ),
       ],
@@ -84,21 +88,40 @@ class _ItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          item.type == ShopItemType.theme ? _swatch(pal.dark) : IconTile(item.icon, size: 46),
+          item.type == ShopItemType.theme
+              ? _swatch(pal.dark)
+              : IconTile(item.icon, size: 46),
           const SizedBox(height: 10),
           Text(item.name, style: T.label.copyWith(color: pal.ink)),
           Text(
-            count == null ? item.description : '${item.description} You have $count.',
+            count == null
+                ? item.description
+                : '${item.description} You have $count.',
             style: T.small.copyWith(color: pal.muted),
           ),
           const Spacer(),
           const SizedBox(height: 10),
           if (active)
-            Text('In use', style: T.small.copyWith(color: pal.good, fontWeight: FontWeight.w700))
+            Text(
+              'In use',
+              style: T.small.copyWith(
+                color: pal.good,
+                fontWeight: FontWeight.w700,
+              ),
+            )
           else if (owned)
-            Text('Tap to use', style: T.small.copyWith(color: pal.accent, fontWeight: FontWeight.w700))
+            Text(
+              'Tap to use',
+              style: T.small.copyWith(
+                color: pal.accent,
+                fontWeight: FontWeight.w700,
+              ),
+            )
           else
-            CoinText('${item.cost}', color: game.coins >= item.cost ? pal.accent : pal.muted),
+            CoinText(
+              '${item.cost}',
+              color: game.coins >= item.cost ? pal.accent : pal.muted,
+            ),
         ],
       ),
     );
@@ -134,7 +157,10 @@ class _ItemCard extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: BoxDecoration(color: theme.card, borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(
+              color: theme.card,
+              borderRadius: BorderRadius.circular(9),
+            ),
             child: Icon(item.icon, size: 16, color: theme.accent),
           ),
         ],

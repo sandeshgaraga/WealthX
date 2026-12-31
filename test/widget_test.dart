@@ -31,12 +31,14 @@ void main() {
 
   group('game state', () {
     test('keeps coins and purchases from version 1', () async {
-      final g = await game(saved: {
-        'coins': 55,
-        'streak': 3,
-        'purchased_items': ['theme_gold'],
-        'active_theme': 'gold',
-      });
+      final g = await game(
+        saved: {
+          'coins': 55,
+          'streak': 3,
+          'purchased_items': ['theme_gold'],
+          'active_theme': 'gold',
+        },
+      );
       expect(g.coins, 55);
       expect(g.answerStreak, 3);
       expect(g.themeName, 'gold');
@@ -95,7 +97,15 @@ void main() {
 
     test('a goal pays its reward once and survives a restart', () async {
       final g = await game();
-      g.addGoal(const SavingsGoal(id: 'g', name: 'Bike', icon: 0, target: 20, weekly: 5));
+      g.addGoal(
+        const SavingsGoal(
+          id: 'g',
+          name: 'Bike',
+          icon: 0,
+          target: 20,
+          weekly: 5,
+        ),
+      );
       expect(g.goals.single.weeksLeft, 4);
       expect(g.saveToGoal('g', 10), isFalse);
       expect(g.saveToGoal('g', 10), isTrue);
@@ -120,8 +130,10 @@ void main() {
     final plain = growth(start: 100, monthly: 10, yearlyRate: 0, years: 2);
     expect(plain, [100, 220, 340]);
     // 100 * (1 + .12/12)^12
-    expect(growth(start: 100, monthly: 0, yearlyRate: 12, years: 1).last,
-        closeTo(112.68, .01));
+    expect(
+      growth(start: 100, monthly: 0, yearlyRate: 12, years: 1).last,
+      closeTo(112.68, .01),
+    );
   });
 
   test('amounts', () {
@@ -156,10 +168,16 @@ void main() {
         await settle(t);
 
         Future<void> visit(String label) async {
-          await t.scrollUntilVisible(find.text(label), 120,
-              scrollable: find.byType(Scrollable).first);
+          await t.scrollUntilVisible(
+            find.text(label),
+            120,
+            scrollable: find.byType(Scrollable).first,
+          );
           // Clear of the tab bar, which floats over the bottom of the page
-          await Scrollable.ensureVisible(t.element(find.text(label).last), alignment: .4);
+          await Scrollable.ensureVisible(
+            t.element(find.text(label).last),
+            alignment: .4,
+          );
           await settle(t);
           await t.tap(find.text(label).last);
           await settle(t);
@@ -171,7 +189,12 @@ void main() {
         await visit('Budgeting');
         await t.tap(find.text('Play').last);
         await settle(t);
-        for (final page in ['Need or Want?', 'Mixed quiz', 'Money Grower', 'Budget Builder']) {
+        for (final page in [
+          'Need or Want?',
+          'Mixed quiz',
+          'Money Grower',
+          'Budget Builder',
+        ]) {
           await visit(page);
         }
         for (final tab in ['Goals', 'Shop', 'Me']) {
@@ -196,7 +219,9 @@ void main() {
       await settle(t);
       final topic = sampleTopics.first;
       for (var i = 0; i < topic.questions.length; i++) {
-        final q = topic.questions.firstWhere((q) => find.text(q.question).evaluate().isNotEmpty);
+        final q = topic.questions.firstWhere(
+          (q) => find.text(q.question).evaluate().isNotEmpty,
+        );
         await t.ensureVisible(find.text(q.options[q.correctAnswerIndex]));
         await t.tap(find.text(q.options[q.correctAnswerIndex]));
         await settle(t);

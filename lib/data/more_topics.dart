@@ -78,7 +78,8 @@ const List<Topic> moreTopics = [
       ),
       Question(
         id: 'invest_q4',
-        question: 'Someone promises an investment that can never lose. What is it?',
+        question:
+            'Someone promises an investment that can never lose. What is it?',
         options: [
           'A smart choice',
           'A normal stock',
@@ -125,7 +126,8 @@ const List<Topic> moreTopics = [
       FlashCard(
         id: 'pay_4',
         term: 'Direct Deposit',
-        definition: 'When an employer sends your pay straight to your bank account.',
+        definition:
+            'When an employer sends your pay straight to your bank account.',
       ),
     ],
     questions: [
@@ -143,8 +145,7 @@ const List<Topic> moreTopics = [
       ),
       Question(
         id: 'pay_q2',
-        question:
-            'You work 10 hours at \$15 an hour. What is your gross pay?',
+        question: 'You work 10 hours at \$15 an hour. What is your gross pay?',
         options: ['\$15', '\$100', '\$150', '\$1,500'],
         correctAnswerIndex: 2,
         explanation: '10 hours x \$15 = \$150 before taxes.',
@@ -209,7 +210,8 @@ const List<Topic> moreTopics = [
       FlashCard(
         id: 'scam_3',
         term: 'Identity Theft',
-        definition: 'When someone uses your personal information to pretend to be you.',
+        definition:
+            'When someone uses your personal information to pretend to be you.',
       ),
       FlashCard(
         id: 'scam_4',

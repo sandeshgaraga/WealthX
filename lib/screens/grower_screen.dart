@@ -41,7 +41,12 @@ class _GrowerScreenState extends State<GrowerScreen> {
   Widget build(BuildContext context) {
     final pal = context.pal;
     final years = _years.round();
-    final balances = growth(start: _start, monthly: _monthly, yearlyRate: _rate, years: years);
+    final balances = growth(
+      start: _start,
+      monthly: _monthly,
+      yearlyRate: _rate,
+      years: years,
+    );
     final total = balances.last;
     final paidIn = _start + _monthly * 12 * years;
     return QuestPage(
@@ -52,16 +57,28 @@ class _GrowerScreenState extends State<GrowerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('After ${plural(years, 'year')} you could have', style: T.body.copyWith(color: pal.muted)),
-              Text(money(total), style: T.title.copyWith(fontSize: 36, color: pal.ink)),
+              Text(
+                'After ${plural(years, 'year')} you could have',
+                style: T.body.copyWith(color: pal.muted),
+              ),
+              Text(
+                money(total),
+                style: T.title.copyWith(fontSize: 36, color: pal.ink),
+              ),
               const SizedBox(height: 14),
               SizedBox(
                 height: 150,
                 width: double.infinity,
                 child: Semantics(
-                  label: 'Chart: ${money(paidIn)} paid in grows to ${money(total)}',
+                  label:
+                      'Chart: ${money(paidIn)} paid in grows to ${money(total)}',
                   child: CustomPaint(
-                    painter: _GrowthPainter(balances, _start, _monthly * 12, pal),
+                    painter: _GrowthPainter(
+                      balances,
+                      _start,
+                      _monthly * 12,
+                      pal,
+                    ),
                   ),
                 ),
               ),
@@ -70,13 +87,24 @@ class _GrowerScreenState extends State<GrowerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Now', style: T.small.copyWith(color: pal.muted)),
-                  Text('Year $years', style: T.small.copyWith(color: pal.muted)),
+                  Text(
+                    'Year $years',
+                    style: T.small.copyWith(color: pal.muted),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              LegendRow(color: pal.accent, label: 'You put in', value: money(paidIn)),
+              LegendRow(
+                color: pal.accent,
+                label: 'You put in',
+                value: money(paidIn),
+              ),
               const SizedBox(height: 6),
-              LegendRow(color: pal.wave.withValues(alpha: .55), label: 'Growth', value: money(total - paidIn)),
+              LegendRow(
+                color: pal.wave.withValues(alpha: .55),
+                label: 'Growth',
+                value: money(total - paidIn),
+              ),
             ],
           ),
         ),
@@ -86,23 +114,39 @@ class _GrowerScreenState extends State<GrowerScreen> {
           child: Column(
             children: [
               GlassSlider(
-                label: 'Start with', valueLabel: money(_start),
-                value: _start, min: 0, max: 2000, step: 50,
+                label: 'Start with',
+                valueLabel: money(_start),
+                value: _start,
+                min: 0,
+                max: 2000,
+                step: 50,
                 onChanged: (v) => setState(() => _start = v),
               ),
               GlassSlider(
-                label: 'Add each month', valueLabel: money(_monthly),
-                value: _monthly, min: 0, max: 500, step: 5,
+                label: 'Add each month',
+                valueLabel: money(_monthly),
+                value: _monthly,
+                min: 0,
+                max: 500,
+                step: 5,
                 onChanged: (v) => setState(() => _monthly = v),
               ),
               GlassSlider(
-                label: 'Growth each year', valueLabel: '${_rate.toStringAsFixed(1)}%',
-                value: _rate, min: 0, max: 12, step: .5,
+                label: 'Growth each year',
+                valueLabel: '${_rate.toStringAsFixed(1)}%',
+                value: _rate,
+                min: 0,
+                max: 12,
+                step: .5,
                 onChanged: (v) => setState(() => _rate = v),
               ),
               GlassSlider(
-                label: 'Years', valueLabel: '$years',
-                value: _years, min: 1, max: 40, step: 1,
+                label: 'Years',
+                valueLabel: '$years',
+                value: _years,
+                min: 1,
+                max: 40,
+                step: 1,
                 onChanged: (v) => setState(() => _years = v),
               ),
             ],
@@ -121,7 +165,12 @@ class _GrowerScreenState extends State<GrowerScreen> {
 }
 
 class LegendRow extends StatelessWidget {
-  const LegendRow({super.key, required this.color, required this.label, required this.value});
+  const LegendRow({
+    super.key,
+    required this.color,
+    required this.label,
+    required this.value,
+  });
 
   final Color color;
   final String label, value;
@@ -134,10 +183,15 @@ class LegendRow extends StatelessWidget {
         Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
         ),
         const SizedBox(width: 8),
-        Expanded(child: Text(label, style: T.body.copyWith(color: pal.muted))),
+        Expanded(
+          child: Text(label, style: T.body.copyWith(color: pal.muted)),
+        ),
         Text(value, style: T.label.copyWith(color: pal.ink)),
       ],
     );
@@ -166,9 +220,17 @@ class _GrowthPainter extends CustomPainter {
     }
 
     canvas
-      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)))
-      ..drawPath(area((i) => balances[i]), Paint()..color = pal.wave.withValues(alpha: .55))
-      ..drawPath(area((i) => min(start + perYear * i, balances[i])), Paint()..color = pal.accent);
+      ..clipRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10)),
+      )
+      ..drawPath(
+        area((i) => balances[i]),
+        Paint()..color = pal.wave.withValues(alpha: .55),
+      )
+      ..drawPath(
+        area((i) => min(start + perYear * i, balances[i])),
+        Paint()..color = pal.accent,
+      );
   }
 
   @override
