@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>iPhone Simulator</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+  <div id="bar">
+    <div id="name"><b></b><span></span></div>
+    <button data-do="home" title="Home (Ctrl+Shift+H)"></button>
+    <button data-do="shot" title="Save a screenshot (Ctrl+S)"></button>
+    <button data-do="rotate" title="Rotate (Ctrl+Left or Right)"></button>
+    <button data-do="dark" title="Light or dark (Ctrl+Shift+A)"></button>
+    <select id="model" title="Device"></select>
+  </div>
+  <div id="stage"><div id="fit"><div id="phone">
+    <i class="key action"></i><i class="key up"></i><i class="key down"></i>
+    <button class="key side" title="Lock or wake"></button>
+    <div id="bezel"><div id="screen">
+      <div id="home"><div id="apps"></div><div id="dock"></div></div>
+      <div id="settings" class="app"></div>
+      <div id="app" class="app"><div id="flutter"></div></div>
+      <div id="alerts"></div>
+      <div id="status"><time></time><div id="island"></div><div id="signal"></div></div>
+      <div id="grab" title="Swipe up to go home"><i></i></div>
+      <div id="sleep"></div>
+    </div></div>
+  </div></div></div>
+  <div id="note" role="status"></div>
+  <svg id="lenses" width="0" height="0" aria-hidden="true"></svg>
+  <script src="symbols.js"></script>
+  <script src="simulator.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
