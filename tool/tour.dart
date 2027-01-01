@@ -80,8 +80,15 @@ Future<void> main() async {
   }
 
   final topic = sampleTopics[1];
-  // The first native glass takes a moment to appear
-  await Future<void>.delayed(const Duration(seconds: 4));
+  // How soon the first native glass appears after the welcome page
+  _navigator.pushAndRemoveUntil(
+    PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Shell()),
+    (_) => false,
+  );
+  for (var i = 1; i <= 6; i++) {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await _tell('00-first-$i');
+  }
   const tabs = ['learn', 'play', 'goals', 'shop', 'me'];
   for (final (i, tab) in tabs.indexed) {
     await show('0${i + 1}-$tab', Shell(initialTab: i));

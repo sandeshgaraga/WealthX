@@ -371,6 +371,9 @@ class GlassTabScaffold extends StatelessWidget {
               currentIndex: index,
               onTap: onTap,
               tint: pal.accent,
+              // Full size from the first frame. Left to measure itself, the
+              // first bar starts at 50 points and keeps squeezed labels.
+              height: 49 + media.padding.bottom,
             ),
           ),
         ],
