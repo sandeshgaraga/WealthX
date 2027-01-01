@@ -230,10 +230,10 @@ class _RenderGlass extends RenderProxyBox {
 
 /// The whole pixels inside [r]
 Rect _whole(Rect r) => Rect.fromLTRB(
-  (r.left - .01).ceilToDouble(),
-  (r.top - .01).ceilToDouble(),
-  (r.right + .01).floorToDouble(),
-  (r.bottom + .01).floorToDouble(),
+  (r.left - .001).ceilToDouble(),
+  (r.top - .001).ceilToDouble(),
+  (r.right + .001).floorToDouble(),
+  (r.bottom + .001).floorToDouble(),
 );
 
 /// Runs a shader over what has been drawn so far inside [rect]. The shader

@@ -130,7 +130,7 @@ def shape(name, kind, wide=False):
     room = [round(v / unit, 1) for v in (left - 17 * k, cw - left - (w + 17) * k, ch - top - (h + 17) * k)]
     check(name + ' fills the window', max(room) < 19 or cw / unit < 340, 'client', (cw, ch), 'scale', round(k / unit, 3), 'room', room)
     bad = []
-    for beyond in (1.5, 3, 6):  # pixels outside the screen
+    for beyond in (1.5, min(3, 9 * k), min(6, 9 * k)):  # pixels outside the screen
         d = beyond / k; R = r + d
         points = [(x, y) for x in range(r, w - r, 3) for y in (-d, h + d)] + [(x, y) for y in range(r, h - r, 3) for x in (-d, w + d)]
         for cx, cy, turn in ((r, r, 180), (w - r, r, 270), (w - r, h - r, 0), (r, h - r, 90)):

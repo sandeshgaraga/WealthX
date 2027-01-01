@@ -14,7 +14,6 @@ namespace {
 // Sent to itself once the window is no longer maximized, and once it is on a
 // screen with another display scale.
 constexpr UINT kFitMessage = WM_APP + 1;
-constexpr UINT kOtherScreenMessage = WM_APP + 2;
 
 constexpr double kSmallest = 0.35;
 
@@ -53,7 +52,7 @@ bool FlutterWindow::OnCreate() {
     }
     const auto at = [&](size_t i) { return std::get<double>((*args)[i]); };
     phone_ = {at(0), at(1), at(2), at(3), at(4), at(5)};
-    Fit(phone_.zoom);
+    Fit();
     result->Success();
   });
 
@@ -109,13 +108,7 @@ SIZE FlutterWindow::SizeAt(const Around& around, double scale) {
           std::lround(height * around.unit) + around.height};
 }
 
-double FlutterWindow::Scale() {
-  RECT inner;
-  ::GetClientRect(GetHandle(), &inner);
-  return (inner.bottom / GetAround().unit - phone_.above) / phone_.height;
-}
-
-void FlutterWindow::Fit(double scale) {
+void FlutterWindow::Fit() {
   HWND window = GetHandle();
   if (!window || phone_.width <= 0) {
     return;
@@ -130,8 +123,8 @@ void FlutterWindow::Fit(double scale) {
   const RECT& screen = around.screen;
   // A phone that is turned keeps its size, so it has to fit both ways
   const double longer = std::max(phone_.width, phone_.height);
-  const SIZE size =
-      SizeAt(around, std::min(scale, Largest(around, longer, longer)));
+  const SIZE size = SizeAt(
+      around, std::min(phone_.zoom, Largest(around, longer, longer)));
 
   // The toolbar stays where it is, if the window then fits on the screen
   LONG left = (screen.left + screen.right - size.cx) / 2;
@@ -224,31 +217,29 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       if (resized_) {
         // The next phone gets the same scale
         resized_ = false;
-        phone_.zoom = Scale();
+        RECT inner;
+        ::GetClientRect(hwnd, &inner);
+        phone_.zoom = (inner.bottom / GetAround().unit - phone_.above) /
+                      phone_.height;
         channel_->InvokeMethod(
             "zoomed",
             std::make_unique<flutter::EncodableValue>(phone_.zoom));
       }
       if (other_screen_) {
-        ::PostMessage(hwnd, kOtherScreenMessage, 0, 0);
+        other_screen_ = false;
+        ::PostMessage(hwnd, kFitMessage, 0, 0);
       }
       break;
 
     case WM_DPICHANGED:
       // Windows makes the window as large as it was in inches, which can be
       // more than the screen has
-      other_screen_ = true;
-      if (!moving_) {
-        ::PostMessage(hwnd, kOtherScreenMessage, 0, 0);
+      if (moving_) {
+        other_screen_ = true;
+      } else {
+        ::PostMessage(hwnd, kFitMessage, 0, 0);
       }
       break;
-
-    case kOtherScreenMessage:
-      other_screen_ = false;
-      if (phone_.width > 0) {
-        Fit(Scale());
-      }
-      return 0;
 
     case WM_SIZE:
       if (wparam == SIZE_RESTORED && fit_later_) {
@@ -257,7 +248,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       break;
 
     case kFitMessage:
-      Fit(phone_.zoom);
+      Fit();
       return 0;
   }
 

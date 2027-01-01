@@ -45,12 +45,8 @@ class FlutterWindow : public Win32Window {
   // The size of a window that shows the phone at this scale.
   SIZE SizeAt(const Around& around, double scale);
 
-  // The scale the phone has now.
-  double Scale();
-
-  // Gives the window the phone's shape, where it is now. The phone gets this
-  // scale, or the largest that fits on the screen.
-  void Fit(double scale);
+  // Gives the window the phone's shape, where it is now.
+  void Fit();
 
   // Keeps that shape while an edge of the window is dragged.
   void KeepShape(WPARAM edge, RECT* rect);
