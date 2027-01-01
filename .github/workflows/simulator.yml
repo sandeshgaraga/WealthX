@@ -38,7 +38,7 @@ jobs:
         run: |
           pip install -q pillow
           "build/out/iPhone Simulator Setup.exe" //VERYSILENT //SUPPRESSMSGBOXES
-          python tool/try.py "$(cygpath "$LOCALAPPDATA")/Programs/iPhone Simulator/iphone_simulator.exe" build/out
+          python tool/try.py "$(cygpath "$LOCALAPPDATA")/Programs/iPhone Simulator/iphone_simulator.exe" build/out 2>&1 | tee build/out/try.txt
       - name: Put it on the simulator-windows branch
         if: always()
         run: |

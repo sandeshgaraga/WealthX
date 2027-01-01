@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'controls.dart';
 import 'device.dart';
+import 'guest.dart';
 
 typedef SimHandler = Future<Object?>? Function(String method, Map args);
 
@@ -176,7 +177,7 @@ class _NativeHostState extends State<NativeHost> {
 /// The app's pictures are filed under its package here
 class AppAssets extends CachingAssetBundle {
   static String _path(String key) =>
-      key.startsWith('assets/images/') ? 'packages/money_quest/$key' : key;
+      key.startsWith('assets/') ? 'packages/${guest.package}/$key' : key;
 
   @override
   Future<ByteData> load(String key) => rootBundle.load(_path(key));

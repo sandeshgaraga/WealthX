@@ -2,7 +2,9 @@
 #define RUNNER_FLUTTER_WINDOW_H_
 
 #include <flutter/dart_project.h>
+#include <flutter/encodable_value.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/method_channel.h>
 
 #include <memory>
 
@@ -23,8 +25,39 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // The phone in the window and the room around it, as lib/window.dart sends
+  // them. In units of 1/96 inch, like everything in Flutter.
+  struct Phone {
+    double width, height, beside, above, narrowest, zoom;
+  };
+
+  // The window's edges, its title bar and the screen it is on, in pixels.
+  struct Around {
+    double unit;  // pixels per unit
+    LONG width, height;
+    RECT screen;
+  };
+  Around GetAround();
+
+  // The largest scale at which a phone of this size fits on the screen.
+  double Largest(const Around& around, double width, double height);
+
+  // The size of a window that shows the phone at this scale.
+  SIZE SizeAt(const Around& around, double scale);
+
+  // Gives the window the phone's shape, where it is now.
+  void Fit();
+
+  // Keeps that shape while an edge of the window is dragged.
+  void KeepShape(WPARAM edge, RECT* rect);
+
   // The project to run.
   flutter::DartProject project_;
+
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
+  Phone phone_ = {};
+  bool resized_ = false;
+  bool fit_later_ = false;
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;

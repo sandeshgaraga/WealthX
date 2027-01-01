@@ -16,17 +16,22 @@ import 'package:path_provider/path_provider.dart';
 import 'controls.dart';
 import 'device.dart';
 import 'glass.dart';
+import 'guest.dart';
 import 'host.dart';
+import 'window.dart';
 
 const _white = Color(0xFFFFFFFF), _black = Color(0xFF000000);
 
-class Shell extends StatefulWidget {
+class Shell extends StatelessWidget {
   const Shell({super.key, required this.child});
   final Widget child;
 
   static final _screen = GlobalKey();
   static final _body = GlobalKey<_BodyState>();
   static double scale = 1;
+
+  /// Told where the screen is in the window, for tests
+  static void Function(Offset at, double scale, double ratio)? moved;
 
   static bool onScreen(Offset at) {
     final box = _screen.currentContext?.findRenderObject();
@@ -37,23 +42,6 @@ class Shell extends StatefulWidget {
 
   static Future<Object?> alert(String method, Map args) async =>
       method == 'show' ? _body.currentState?._alert(args) : null;
-
-  @override
-  State<Shell> createState() => _ShellState();
-}
-
-class _ShellState extends State<Shell> {
-  late final _entry = OverlayEntry(
-    builder: (_) => _Body(key: Shell._body, app: widget.child),
-  );
-
-  @override
-  void didUpdateWidget(Shell oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _entry.markNeedsBuild(),
-    );
-  }
 
   @override
   Widget build(BuildContext context) => Localizations(
@@ -67,7 +55,7 @@ class _ShellState extends State<Shell> {
       child: TapRegionSurface(
         child: FocusScope(
           autofocus: true,
-          child: Overlay(initialEntries: [_entry]),
+          child: _Body(key: _body, app: child),
         ),
       ),
     ),
@@ -207,7 +195,14 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   }
 
   void _flipDark() => phone.set(dark: !phone.dark);
-  void _rotate() => phone.set(wide: !phone.wide);
+  void _rotate() => phoneWindow.change(
+    Phone.around(phone.size.flipped),
+    () => phone.set(wide: !phone.wide),
+  );
+  void _become(Model model) => phoneWindow.change(
+    Phone.around(phone.wide ? model.size.flipped : model.size),
+    () => phone.set(model: model),
+  );
 
   void _say(String text) {
     _noteOff?.cancel();
@@ -224,14 +219,16 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
       final boundary =
           (window ? _window : Shell._screen).currentContext!.findRenderObject()!
               as RenderRepaintBoundary;
-      const ratio = 3.0;
+      // The window in whole steps of its own pixels, so its edges stay sharp
+      final own = MediaQuery.devicePixelRatioOf(context);
+      final ratio = window ? own * (3 / own).ceil() : phone.model.pixels;
       final dart_ui.Image image;
       try {
         // ignore: invalid_use_of_protected_member
-        BehindLayer.capture = (boundary.layer!, ratio);
+        capturing = (boundary.layer!, ratio);
         image = boundary.toImageSync(pixelRatio: ratio);
       } finally {
-        BehindLayer.capture = null;
+        capturing = null;
       }
       final png = await image.toByteData(format: dart_ui.ImageByteFormat.png);
       image.dispose();
@@ -253,7 +250,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
 
   Future<void> _erase() async {
     final answer = await _alert({
-      'title': 'Erase MoneyQuest data?',
+      'title': 'Erase ${guest.name} data?',
       'message': 'Coins, goals and progress start over.',
       'actions': [
         {'label': 'Cancel', 'style': 'cancel'},
@@ -263,12 +260,9 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
     if (answer['index'] != 1) return;
     await phone.eraseApp();
     setState(() => _run++);
-    await app();
-    _say('MoneyQuest starts fresh');
+    await guest.start();
+    _say('${guest.name} starts fresh');
   }
-
-  /// Starts the app again
-  static late Future<void> Function() app;
 
   Future<Map<String, Object?>> _alert(Map args) {
     final request = _AlertRequest(args);
@@ -291,14 +285,14 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
     ),
     child: Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-          child: Column(
-            spacing: 10,
-            children: [
-              _Toolbar(this),
-              Expanded(child: LayoutBuilder(builder: _stage)),
-            ],
+        Positioned.fill(child: LayoutBuilder(builder: _phone)),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: 10,
+          height: 46,
+          child: Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: _Toolbar(this)),
           ),
         ),
         if (_choosing) ..._models(),
@@ -361,8 +355,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
               for (final m in Model.values)
                 _Hover(
                   onTap: () {
-                    _choosing = false;
-                    phone.set(model: m);
+                    setState(() => _choosing = false);
+                    _become(m);
                   },
                   radius: 12,
                   child: SizedBox(
@@ -398,51 +392,48 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
     ),
   ];
 
-  Widget _stage(BuildContext context, BoxConstraints room) {
-    const bezel = 17.0;
-    final size = phone.size;
-    final frame = Size(size.width + bezel * 2, size.height + bezel * 2);
-    final scale = Shell.scale = math.min(
-      1,
-      math.min(
-        room.maxWidth / (frame.width + 6),
-        room.maxHeight / frame.height,
-      ),
-    );
-    return Center(
-      child: SizedBox(
-        width: frame.width * scale,
-        height: frame.height * scale,
-        child: OverflowBox(
-          minWidth: frame.width,
-          maxWidth: frame.width,
-          minHeight: frame.height,
-          maxHeight: frame.height,
-          child: Transform.scale(
-            scale: scale,
-            child: CustomPaint(
-              painter: _Frame(phone.model, phone.wide),
+  Widget _phone(BuildContext context, BoxConstraints window) {
+    final size = phone.size, corner = Radius.circular(phone.model.corner);
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final (at, scale) = PhoneWindow.place(window.biggest, size, ratio);
+    Shell.scale = scale;
+    Shell.moved?.call(at, scale, ratio);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: _Frame(phone.model, phone.wide, at, scale),
+          ),
+        ),
+        if (phone.model != Model.pad && !phone.wide)
+          Positioned(
+            left: at.dx + (size.width + 8) * scale,
+            top: at.dy + 215 * scale,
+            width: 16 * scale,
+            height: 98 * scale,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _asleep = !_asleep),
+            ),
+          ),
+        Positioned.fill(
+          child: Rounded(
+            cut: RRect.fromRectAndRadius(at & size * scale, corner * scale),
+            // Text menus and the like go in here, and stay on the screen
+            child: Overlay.wrap(
+              clipBehavior: Clip.none,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  if (phone.model != Model.pad && !phone.wide)
-                    Positioned(
-                      right: -6,
-                      top: 232,
-                      width: 14,
-                      height: 98,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _asleep = !_asleep),
-                      ),
-                    ),
                   Positioned(
-                    left: bezel,
-                    top: bezel,
+                    left: at.dx,
+                    top: at.dy,
                     width: size.width,
                     height: size.height,
-                    child: _lastingClip(
-                      radius: BorderRadius.circular(phone.model.corner),
+                    child: Transform.scale(
+                      scale: scale,
+                      alignment: Alignment.topLeft,
                       child: RepaintBoundary(
                         key: Shell._screen,
                         child: _screen(context),
@@ -454,7 +445,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 
@@ -588,7 +579,19 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
       );
       final now = hidden ? held : Rect.lerp(_iconRect(page), held, t)!;
       final zoom = now.width / size.width;
-      final whole = t == 1 && d == 0;
+      final cut = t == 1 && d == 0
+          ? null
+          : RRect.fromRectAndRadius(
+              Rect.fromLTWH(
+                0,
+                0,
+                size.width,
+                math.min(size.height, now.height / zoom),
+              ),
+              Radius.circular(
+                dart_ui.lerpDouble(17 / zoom, phone.model.corner, t)!,
+              ),
+            );
       return Positioned.fill(
         child: Offstage(
           offstage: hidden,
@@ -599,14 +602,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
               child: Transform(
                 transform: Matrix4.translationValues(now.left, now.top, 0)
                   ..scaleByDouble(zoom, zoom, 1, 1),
-                child: _lastingClip(
-                  behavior: whole ? Clip.none : Clip.antiAlias,
-                  clipper: whole
-                      ? null
-                      : _Cut(
-                          now.height / zoom,
-                          dart_ui.lerpDouble(17 / zoom, phone.model.corner, t)!,
-                        ),
+                child: Rounded(
+                  cut: cut,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -631,35 +628,27 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   );
 }
 
-/// Called by main: how to start the app again after its data is erased
-void restartWith(Future<void> Function() app) => _BodyState.app = app;
-
-class _Cut extends CustomClipper<RRect> {
-  const _Cut(this.height, this.radius);
-  final double height, radius;
-
-  @override
-  RRect getClip(Size size) => RRect.fromRectAndRadius(
-    Rect.fromLTWH(0, 0, size.width, math.min(size.height, height)),
-    Radius.circular(radius),
-  );
-
-  @override
-  bool shouldReclip(_Cut old) => old.height != height || old.radius != radius;
-}
-
 /// The phone's body
 class _Frame extends CustomPainter {
-  const _Frame(this.model, this.wide);
+  const _Frame(this.model, this.wide, this.at, this.scale);
   final Model model;
   final bool wide;
 
+  /// Where the screen is
+  final Offset at;
+  final double scale;
+
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas canvas, Size window) {
+    final size = Phone.around(wide ? model.size.flipped : model.size);
     final body = RRect.fromRectAndRadius(
       Offset.zero & size,
-      Radius.circular(model.corner + 17),
+      Radius.circular(model.corner + Phone.edge),
     );
+    canvas
+      ..translate(at.dx, at.dy)
+      ..scale(scale)
+      ..translate(-Phone.edge, -Phone.edge);
     canvas.drawRRect(
       body.shift(const Offset(0, 26)),
       Paint()
@@ -691,28 +680,11 @@ class _Frame extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Frame old) => old.model != model || old.wide != wide;
-}
-
-/// A rounded clip that lasts. When a clip inside it changes nothing, as a
-/// full-screen list's does, Flutter's renderer forgets this one instead, and
-/// the corners turn square after the next piece of glass (see
-/// EntityPassClipStack::RecordRestore). So there are spare ones to forget.
-Widget _lastingClip({
-  required Widget child,
-  CustomClipper<RRect>? clipper,
-  BorderRadius radius = BorderRadius.zero,
-  Clip behavior = Clip.antiAlias,
-}) {
-  for (var i = 0; i < 8; i++) {
-    child = ClipRRect(
-      borderRadius: radius,
-      clipper: clipper,
-      clipBehavior: behavior,
-      child: child,
-    );
-  }
-  return child;
+  bool shouldRepaint(_Frame old) =>
+      old.model != model ||
+      old.wide != wide ||
+      old.at != at ||
+      old.scale != scale;
 }
 
 class _Hover extends StatefulWidget {
@@ -859,11 +831,7 @@ class _IconArt extends StatelessWidget {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(size * 17 / 66),
       child: page == _Page.app
-          ? Image.asset(
-              'assets/icon.png',
-              bundle: rootBundle,
-              fit: BoxFit.cover,
-            )
+          ? Image.asset(guest.icon, bundle: rootBundle, fit: BoxFit.cover)
           : DecoratedBox(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
@@ -922,7 +890,7 @@ class _HomeScreen extends StatelessWidget {
           Positioned(
             left: phone.safe.left + 26,
             top: phone.safe.top + 16,
-            child: _icon(_Page.app, 'MoneyQuest'),
+            child: _icon(_Page.app, guest.name),
           ),
           Positioned(
             left: pad ? phone.size.width / 2 - 110 : 12,
@@ -1272,7 +1240,7 @@ class _Settings extends StatelessWidget {
                   act: () => phone.set(look: l),
                 ),
             ]),
-            ...group('MoneyQuest', [
+            ...group(guest.name, [
               row('Erase app data', last: true, act: body._erase),
             ]),
             ...group('About', [
@@ -1318,10 +1286,19 @@ class _AlertState extends State<_Alert> with SingleTickerProviderStateMixin {
   ];
   int? _pressed;
   bool _closing = false;
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Takes the keys from the app, for Enter and Escape
+    if (_fields.isEmpty) _focus.requestFocus();
+  }
 
   @override
   void dispose() {
     _in.dispose();
+    _focus.dispose();
     for (final (_, c) in _fields) {
       c.dispose();
     }
@@ -1473,7 +1450,7 @@ class _AlertState extends State<_Alert> with SingleTickerProviderStateMixin {
     );
 
     return Focus(
-      autofocus: true,
+      focusNode: _focus,
       onKeyEvent: _key,
       child: AnimatedBuilder(
         animation: _in,

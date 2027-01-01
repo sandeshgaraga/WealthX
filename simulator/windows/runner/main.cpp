@@ -2,8 +2,6 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
-#include <algorithm>
-
 #include "flutter_window.h"
 #include "utils.h"
 
@@ -27,19 +25,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  // As tall as the screen allows, up to the phone's full size, in the middle
-  RECT area;
-  ::SystemParametersInfo(SPI_GETWORKAREA, 0, &area, 0);
-  const double scale = ::GetDpiForSystem() / 96.0;
-  const double room_w = (area.right - area.left) / scale;
-  const double room_h = (area.bottom - area.top) / scale;
-  const double height = std::min(room_h - 16, 1030.0);
-  const double width = std::min(room_w, std::max(400.0, height * 0.52));
-  Win32Window::Point origin(
-      static_cast<unsigned int>(area.left / scale + (room_w - width) / 2),
-      static_cast<unsigned int>(area.top / scale + (room_h - height) / 2));
-  Win32Window::Size size(static_cast<unsigned int>(width),
-                         static_cast<unsigned int>(height));
+  // lib/window.dart gives the window its size before it is shown
+  Win32Window::Point origin(10, 10);
+  Win32Window::Size size(468, 990);
   if (!window.Create(L"iPhone Simulator", origin, size)) {
     return EXIT_FAILURE;
   }

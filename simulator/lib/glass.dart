@@ -1,4 +1,5 @@
-/// Liquid Glass, drawn in one pass by shaders/glass.frag
+/// Liquid Glass, drawn in one pass by shaders/glass.frag, and [Rounded], which
+/// cuts the phone's screen to its shape
 library;
 
 import 'dart:math' as math;
@@ -10,15 +11,16 @@ import 'package:flutter/widgets.dart';
 import 'device.dart';
 
 abstract final class GlassShaders {
-  static late final ui.FragmentProgram glass, edge;
+  static late final ui.FragmentProgram glass, edge, round;
 
   static Future<void> load() async {
-    final [a, b] = await Future.wait([
-      ui.FragmentProgram.fromAsset('shaders/glass.frag'),
-      ui.FragmentProgram.fromAsset('shaders/edge.frag'),
+    final [a, b, c] = await Future.wait([
+      for (final name in const ['glass', 'edge', 'round'])
+        ui.FragmentProgram.fromAsset('shaders/$name.frag'),
     ]);
     glass = a;
     edge = b;
+    round = c;
   }
 }
 
@@ -197,14 +199,39 @@ class _RenderGlass extends RenderProxyBox {
   }
 }
 
+/// Set while a picture of a layer is taken: the layer, and pixels per point
+(Layer, double)? capturing;
+
+/// From a layer's own units to pixels, and the top left pixel of the picture it
+/// is drawn into. Worked out again for every frame: a page can move without
+/// anything on it being painted again.
+(Matrix4, Offset) _place(Layer layer) {
+  final chain = <Layer>[layer];
+  final stop = capturing?.$1;
+  while (chain.last != stop && chain.last.parent != null) {
+    chain.add(chain.last.parent!);
+  }
+  final ratio = capturing?.$2 ?? 1;
+  final matrix = Matrix4.diagonal3Values(ratio, ratio, 1);
+  var corner = Offset.zero;
+  for (var i = chain.length - 1; i > 0; i--) {
+    final l = chain[i] as ContainerLayer;
+    if (l is RoundedLayer) {
+      final cut = MatrixUtils.transformRect(matrix, l.cut.outerRect);
+      corner = Offset(
+        math.max(corner.dx, cut.left.roundToDouble()),
+        math.max(corner.dy, cut.top.roundToDouble()),
+      );
+    }
+    if (l != stop) l.applyTransform(chain[i - 1], matrix);
+  }
+  return (matrix, corner);
+}
+
 /// Runs a shader over what has been drawn so far inside [rect]. The shader
-/// works in screen pixels, so the place is worked out again for every frame:
-/// the page may have moved without this being painted again.
+/// works in pixels.
 class BehindLayer extends ContainerLayer {
   BehindLayer(ui.FragmentProgram program) : _shader = program.fragmentShader();
-
-  /// Set while a picture of the screen is taken
-  static (Layer, double)? capture;
 
   final ui.FragmentShader _shader;
   Rect rect = Rect.zero;
@@ -216,26 +243,15 @@ class BehindLayer extends ContainerLayer {
 
   @override
   void addToScene(ui.SceneBuilder builder) {
-    final chain = <ContainerLayer>[];
-    final stop = capture?.$1;
-    for (ContainerLayer? l = this; l != null; l = l.parent) {
-      chain.add(l);
-      if (l == stop) break;
-    }
-    final matrix = Matrix4.identity();
-    if (capture case (_, final ratio)) {
-      matrix.scaleByDouble(ratio, ratio, 1, 1);
-    }
-    for (var i = chain.length - 1; i > 0; i--) {
-      if (chain[i] != stop) chain[i].applyTransform(chain[i - 1], matrix);
-    }
+    final (matrix, corner) = _place(this);
     final pixels = MatrixUtils.transformRect(matrix, rect);
     final scale = pixels.width / rect.width;
     final view = ui.PlatformDispatcher.instance.views.first.physicalSize;
     if (!scale.isFinite || scale <= 0) return;
-    if (capture == null && !pixels.overlaps(Offset.zero & view)) return;
+    if (capturing == null && !pixels.overlaps(Offset.zero & view)) return;
+    final at = pixels.topLeft - corner;
     var i = 2; // the engine fills in the size of what is behind
-    for (final v in [pixels.left, pixels.top, pixels.width, pixels.height]) {
+    for (final v in [at.dx, at.dy, pixels.width, pixels.height]) {
       _shader.setFloat(i++, v);
     }
     for (final v in values(scale)) {
@@ -260,6 +276,105 @@ class BehindLayer extends ContainerLayer {
               )
             : shader,
       )
+      ..pop()
+      ..pop();
+  }
+
+  @override
+  void dispose() {
+    _shader.dispose();
+    super.dispose();
+  }
+}
+
+/// Keeps the part of [child] inside [cut], or all of it without one.
+///
+/// A rounded clip can't be used for this. Its edge is jagged on Windows, and
+/// Flutter can lose it after the first piece of glass (the clip entries that
+/// RecordRestore drops in Impeller's entity_pass_clip_stack.cc), which lets the
+/// screen's corners out of the phone. This draws [child] as a picture of its
+/// own and rubs out what is outside, so nothing in it can undo the cut.
+class Rounded extends SingleChildRenderObjectWidget {
+  const Rounded({super.key, required this.cut, super.child});
+  final RRect? cut;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderRounded(cut);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRounded renderObject) =>
+      renderObject.cut = cut;
+}
+
+class _RenderRounded extends RenderProxyBox {
+  _RenderRounded(this._cut);
+  final _handle = LayerHandle<RoundedLayer>();
+
+  RRect? _cut;
+  set cut(RRect? cut) {
+    if (cut == _cut) return;
+    if ((cut == null) != (_cut == null)) markNeedsCompositingBitsUpdate();
+    _cut = cut;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => _cut != null;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      (_cut?.contains(position) ?? true) &&
+      super.hitTest(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final cut = _cut;
+    if (cut == null) {
+      _handle.layer = null;
+      return super.paint(context, offset);
+    }
+    context.pushLayer(
+      (_handle.layer ??= RoundedLayer())..cut = cut.shift(offset),
+      super.paint,
+      offset,
+    );
+  }
+
+  @override
+  void dispose() {
+    _handle.layer = null;
+    super.dispose();
+  }
+}
+
+class RoundedLayer extends ContainerLayer {
+  final _shader = GlassShaders.round.fragmentShader();
+  RRect cut = RRect.zero;
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    final box = cut.outerRect;
+    final (matrix, _) = _place(this);
+    final scale = matrix.getMaxScaleOnAxis();
+    // Past the clip on all sides, which may round to a pixel further out
+    final margin = 2 / scale;
+    for (final (i, v) in [
+      box.width,
+      box.height,
+      cut.tlRadiusX,
+      scale,
+      margin,
+    ].indexed) {
+      _shader.setFloat(i, v);
+    }
+    builder
+      ..pushClipRect(box, clipBehavior: Clip.hardEdge)
+      ..pushShaderMask(_shader, box.inflate(margin), BlendMode.dstIn);
+    addChildrenToScene(builder);
+    builder
       ..pop()
       ..pop();
   }

@@ -11,6 +11,30 @@ struct _MyApplication {
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
+// Gives the window the size of the phone in it, as on Windows
+static void window_call_cb(FlMethodChannel* channel, FlMethodCall* call,
+                           gpointer user_data) {
+  GtkWindow* window = GTK_WINDOW(user_data);
+  if (strcmp(fl_method_call_get_name(call), "fit") != 0) {
+    fl_method_call_respond_not_implemented(call, nullptr);
+    return;
+  }
+  FlValue* args = fl_method_call_get_args(call);
+  double v[6];
+  for (size_t i = 0; i < 6; i++) {
+    v[i] = fl_value_get_float(fl_value_get_list_value(args, i));
+  }
+  GdkRectangle room;
+  gdk_monitor_get_workarea(
+      gdk_display_get_monitor(gdk_display_get_default(), 0), &room);
+  const double longer = MAX(v[0], v[1]);
+  const double scale = MIN(
+      v[5], MIN((room.width - v[2]) / longer, (room.height - v[3]) / longer));
+  gtk_window_resize(window, MAX(v[4], v[0] * scale + v[2]),
+                    v[1] * scale + v[3]);
+  fl_method_call_respond_success(call, nullptr, nullptr);
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
@@ -55,6 +79,13 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  FlMethodChannel* channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "simulator/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(channel, window_call_cb, window,
+                                            nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

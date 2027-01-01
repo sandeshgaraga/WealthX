@@ -1,6 +1,6 @@
-/// Starts MoneyQuest on a simulated iPhone: with the device's screen and safe
-/// areas, the mouse as a finger, and the iOS side of cupertino_native_better
-/// drawn by lib/controls.dart.
+/// Starts an app on a simulated iPhone: with the device's screen and safe areas,
+/// the mouse as a finger, and the iOS side of cupertino_native_better drawn by
+/// lib/controls.dart.
 library;
 
 import 'dart:async';
@@ -13,12 +13,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:money_quest/main.dart' as app;
+import 'package:money_quest/main.dart' as money_quest;
 
 import 'device.dart';
 import 'glass.dart';
+import 'guest.dart';
 import 'host.dart';
 import 'shell.dart';
+import 'window.dart';
 
 class _Binding extends WidgetsFlutterBinding {
   @override
@@ -96,14 +98,20 @@ Future<void> main() async {
   SimUiKitView.builder = NativeHost.new;
   SimHost.handle('cn_alert', (method, args) => Shell.alert(method, args));
   SimHost.handle('cupertino_native', (_, _) async => null);
-  if (Platform.environment['SIM_TIMINGS'] case final path?) _time(path);
+  guest = const Guest(
+    name: 'MoneyQuest',
+    icon: 'assets/icon.png',
+    package: 'money_quest',
+    start: money_quest.main,
+  );
+  if (Platform.environment['SIM_LOG'] case final path?) _log(path);
   await Future.wait([phone.load(), GlassShaders.load()]);
-  restartWith(app.main);
-  await app.main();
+  await phoneWindow.fit(Phone.around(phone.size));
+  await guest.start();
 }
 
-/// Notes how long each frame took, for tool/try.py
-void _time(String path) {
+/// For tool/try.py: how long each frame took, and where the phone is
+void _log(String path) {
   final out = File(path).openWrite();
   SchedulerBinding.instance.addTimingsCallback((frames) {
     for (final f in frames) {
@@ -113,4 +121,7 @@ void _time(String path) {
       );
     }
   });
+  Shell.moved = (at, scale, ratio) => out.writeln(
+    'phone ${at.dx * ratio} ${at.dy * ratio} ${scale * ratio} $ratio',
+  );
 }

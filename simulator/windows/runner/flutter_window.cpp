@@ -1,8 +1,22 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+#include <flutter_windows.h>
+
+#include <algorithm>
+#include <cmath>
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+// Sent to itself once the window is no longer maximized.
+constexpr UINT kFitMessage = WM_APP + 1;
+
+constexpr double kSmallest = 0.35;
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -27,6 +41,20 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
+  channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "simulator/window",
+      &flutter::StandardMethodCodec::GetInstance());
+  channel_->SetMethodCallHandler([this](const auto& call, auto result) {
+    const auto* args = std::get_if<flutter::EncodableList>(call.arguments());
+    if (call.method_name() != "fit" || !args || args->size() != 6) {
+      return result->NotImplemented();
+    }
+    const auto at = [&](size_t i) { return std::get<double>((*args)[i]); };
+    phone_ = {at(0), at(1), at(2), at(3), at(4), at(5)};
+    Fit();
+    result->Success();
+  });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -39,7 +67,112 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+FlutterWindow::Around FlutterWindow::GetAround() {
+  HWND window = GetHandle();
+  RECT outer, inner;
+  ::GetWindowRect(window, &outer);
+  ::GetClientRect(window, &inner);
+  Around around;
+  around.unit = FlutterDesktopGetDpiForHWND(window) / 96.0;
+  around.width = outer.right - outer.left - inner.right;
+  around.height = outer.bottom - outer.top - inner.bottom;
+  MONITORINFO monitor = {sizeof(monitor)};
+  ::GetMonitorInfo(::MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST),
+                   &monitor);
+  // Windows counts a border it doesn't show as part of a window. It can be off
+  // the screen.
+  const LONG hidden = std::max(0L, around.width / 2 - 1);
+  around.screen = monitor.rcWork;
+  around.screen.left -= hidden;
+  around.screen.right += hidden;
+  around.screen.bottom += hidden;
+  return around;
+}
+
+double FlutterWindow::Largest(const Around& around, double width,
+                              double height) {
+  const RECT& screen = around.screen;
+  const double room_x =
+      (screen.right - screen.left - around.width) / around.unit - phone_.beside;
+  const double room_y =
+      (screen.bottom - screen.top - around.height) / around.unit - phone_.above;
+  return std::max(kSmallest, std::min(room_x / width, room_y / height));
+}
+
+SIZE FlutterWindow::SizeAt(const Around& around, double scale) {
+  const double width =
+      std::max(phone_.narrowest, phone_.width * scale + phone_.beside);
+  const double height = phone_.height * scale + phone_.above;
+  return {std::lround(width * around.unit) + around.width,
+          std::lround(height * around.unit) + around.height};
+}
+
+void FlutterWindow::Fit() {
+  HWND window = GetHandle();
+  if (!window || phone_.width <= 0) {
+    return;
+  }
+  if (::IsZoomed(window) || ::IsIconic(window)) {
+    // The phone fits itself into a maximized window
+    fit_later_ = true;
+    return;
+  }
+  fit_later_ = false;
+  const Around around = GetAround();
+  const RECT& screen = around.screen;
+  // A phone that is turned keeps its size, so it has to fit both ways
+  const double longer = std::max(phone_.width, phone_.height);
+  const SIZE size = SizeAt(
+      around, std::min(phone_.zoom, Largest(around, longer, longer)));
+
+  // The toolbar stays where it is, if the window then fits on the screen
+  LONG left = (screen.left + screen.right - size.cx) / 2;
+  LONG top = (screen.top + screen.bottom - size.cy) / 2;
+  if (::IsWindowVisible(window)) {
+    RECT now;
+    ::GetWindowRect(window, &now);
+    left = (now.left + now.right - size.cx) / 2;
+    top = now.top;
+  }
+  left = std::max(screen.left, std::min(left, screen.right - size.cx));
+  top = std::max(screen.top, std::min(top, screen.bottom - size.cy));
+  ::SetWindowPos(window, nullptr, left, top, size.cx, size.cy,
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void FlutterWindow::KeepShape(WPARAM edge, RECT* rect) {
+  const Around around = GetAround();
+  const double across =
+      ((rect->right - rect->left - around.width) / around.unit -
+       phone_.beside) /
+      phone_.width;
+  const double down = ((rect->bottom - rect->top - around.height) / around.unit -
+                       phone_.above) /
+                      phone_.height;
+  double scale = std::max(across, down);
+  if (edge == WMSZ_LEFT || edge == WMSZ_RIGHT) {
+    scale = across;
+  } else if (edge == WMSZ_TOP || edge == WMSZ_BOTTOM) {
+    scale = down;
+  }
+  const double largest = Largest(around, phone_.width, phone_.height);
+  const SIZE size =
+      SizeAt(around, std::max(kSmallest, std::min(scale, largest)));
+  // What is dragged moves. The opposite side stays.
+  if (edge == WMSZ_LEFT || edge == WMSZ_TOPLEFT || edge == WMSZ_BOTTOMLEFT) {
+    rect->left = rect->right - size.cx;
+  } else {
+    rect->right = rect->left + size.cx;
+  }
+  if (edge == WMSZ_TOP || edge == WMSZ_TOPLEFT || edge == WMSZ_TOPRIGHT) {
+    rect->top = rect->bottom - size.cy;
+  } else {
+    rect->bottom = rect->top + size.cy;
+  }
+}
+
 void FlutterWindow::OnDestroy() {
+  channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -65,6 +198,38 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+
+    case WM_SIZING:
+      if (phone_.width > 0) {
+        KeepShape(wparam, reinterpret_cast<RECT*>(lparam));
+        resized_ = true;
+        return TRUE;
+      }
+      break;
+
+    case WM_EXITSIZEMOVE:
+      if (resized_) {
+        // The next phone gets the same scale
+        resized_ = false;
+        RECT inner;
+        ::GetClientRect(hwnd, &inner);
+        phone_.zoom = (inner.bottom / GetAround().unit - phone_.above) /
+                      phone_.height;
+        channel_->InvokeMethod(
+            "zoomed",
+            std::make_unique<flutter::EncodableValue>(phone_.zoom));
+      }
+      break;
+
+    case WM_SIZE:
+      if (wparam == SIZE_RESTORED && fit_later_) {
+        ::PostMessage(hwnd, kFitMessage, 0, 0);
+      }
+      break;
+
+    case kFitMessage:
+      Fit();
+      return 0;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);

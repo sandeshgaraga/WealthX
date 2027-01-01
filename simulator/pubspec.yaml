@@ -28,6 +28,7 @@ flutter:
   shaders:
     - shaders/glass.frag
     - shaders/edge.frag
+    - shaders/round.frag
   fonts:
     # San Francisco can't be shipped off Apple devices. Inter is the closest match.
     - family: CupertinoSystemText
