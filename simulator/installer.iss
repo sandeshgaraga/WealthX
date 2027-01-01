@@ -2,7 +2,7 @@
 [Setup]
 AppId={{6B6E1C7E-5C0A-4B7C-9E7B-1F0A7A2D26A1}
 AppName=iPhone Simulator
-AppVersion=2.0
+AppVersion=2.1
 AppPublisher=CapitalIQ
 DefaultDirName={localappdata}\Programs\iPhone Simulator
 DefaultGroupName=iPhone Simulator

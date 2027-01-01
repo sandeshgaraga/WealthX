@@ -21,6 +21,8 @@ Put `[simulator]` in a commit message on `moneyquest-liquid-glass` or `iphone-si
 | Lock or wake | click the button on the phone's right side |
 | iPhone or iPad | click the device's name |
 
+The window takes the size of the device, either way up. Drag its edge to make the phone larger or smaller: it keeps the phone's shape, and the next device gets the same scale if it fits on the screen.
+
 The Settings app on the home screen switches the glass between Clear, Tinted and Reduce Transparency, and can erase the app's data.
 
 ## What is different from a real iPhone
@@ -34,5 +36,8 @@ The Settings app on the home screen switches the glass between Clear, Tinted and
 
 - `tool/prepare.dart` copies the installed `cupertino_native_better` into `.native/` and points its iOS views at `native/bridge.dart`. Run it again after updating the package.
 - `lib/host.dart` answers the package's calls to iOS, `lib/controls.dart` draws the controls, `lib/glass.dart` and `shaders/` the glass, `lib/shell.dart` the phone around the app.
+- `lib/window.dart` and `windows/runner/flutter_window.cpp` give the window the shape of the phone. A new device is one line in `lib/device.dart`.
+- `lib/guest.dart` is all the phone knows about the app on it. `lib/main.dart` puts MoneyQuest there. Any other Flutter app can take its place, and with `flutter run` or an editor attached it changes on the phone as it is being written.
+- `tool/try.py` uses the installed app on Windows. It checks that the window fits every device and that nothing shows past the phone's edge, at every display scale Windows offers.
 - `tool/as_iphone.dart` makes a release build believe it is on an iPhone by changing the copy of Flutter it is built with. GitHub does this on a throwaway copy. Don't run it on your own.
 - The Linux folder is there to try the app without Windows.

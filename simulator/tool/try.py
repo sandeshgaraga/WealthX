@@ -85,9 +85,13 @@ def move(a, b, steps=15):
     for i in range(1, steps + 1):
         user.SetCursorPos(*(int(p + (q - p) * i / steps) for p, q in zip(a, b))); time.sleep(.016)
 def drag(x, y, x2, y2, wait=.9, up=True):
-    move(at(x, y), at(x2, y2))
+    global held
+    move(at(x, y), at(x2, y2)); held = not up
     if up: mouse(4)
     time.sleep(wait)
+def release(wait=.5):
+    global held
+    mouse(4); held = False; time.sleep(wait)
 def key(code, up=None):
     scan = user.MapVirtualKeyW(code, 0)
     if up is not True: user.keybd_event(code, scan, 0, 0)
@@ -107,8 +111,9 @@ def rotate(): bar(81)
 def model(row):
     bar(-100, .6); ox, oy, w, _ = client(); unit = phone()[3]
     press(ox + w / 2, oy + (62 + 6 + 38 * row + 19) * unit, 1.4)
+held = False  # the mouse is down, and has to stay where it is
 def shot(name):
-    user.SetCursorPos(0, 0); time.sleep(.15)
+    if not held: user.SetCursorPos(0, 0); time.sleep(.15)
     x, y, w, h = client()
     image = ImageGrab.grab((x, y, x + w, y + h)).convert('RGB')
     image.save(os.path.join(out, name + '.png')); return image
@@ -147,7 +152,7 @@ key(8); time.sleep(.3); shot('2-typing'); tap(200, 636, 1.5)
 shape('3-learn', 'pro')
 for n, x in enumerate((130, 200, 270, 340, 60)): tap(x, 809); shape('4-tab%d' % n, 'pro')
 drag(200, 600, 200, 300); shape('5-scrolled', 'pro')
-drag(60, 809, 125, 809, .2, up=False); shot('6-held'); mouse(4); time.sleep(1)
+drag(60, 809, 125, 809, .2, up=False); shot('6-held'); release(1)
 shutil.copy(log, os.path.join(out, 'frames.txt'))
 
 # Every device, both ways up. The window follows.
@@ -167,14 +172,14 @@ x, y, w, h = client()
 move((x + w + 2, y + h + 2), (x + w * 3, y + h * 3)); mouse(4); time.sleep(1.2); shape('8-largest', 'pro')
 
 # Pictures of the whole window, sharp enough for a phone
-drag(200, 868, 200, 700, .3, up=False); whole(); mouse(4); time.sleep(.5)
+drag(200, 868, 200, 700, .3, up=False); whole(); release()
 combo(0x48); whole(); tap(60, 120, 1.2); tap(340, 809)
 drag(200, 700, 200, 200); drag(200, 700, 200, 200, 1.5)
 user.SetCursorPos(*at(200, 700)); mouse(2); time.sleep(1.2); mouse(4); time.sleep(4)  # sample progress
 drag(200, 250, 200, 760); drag(200, 250, 200, 760, 1.5)
 tap(60, 809); drag(200, 250, 200, 760); drag(200, 250, 200, 760, 1.5)
 for x in (60, 130, 200, 270, 340): tap(x, 809, 1.2); whole()
-tap(130, 809); tap(200, 590, 1.2); drag(60, 541, 130, 541, .5, up=False); whole(); mouse(4); time.sleep(.5); tap(38, 90, 1)
+tap(130, 809); tap(200, 590, 1.2); drag(60, 541, 130, 541, .5, up=False); whole(); release(); tap(38, 90, 1)
 tap(60, 809); bar(-100); whole(); bar(-100)
 combo(0x41); whole(); combo(0x41)          # dark
 combo(0x48); tap(200, 790, 1.2); whole(); combo(0x48); tap(60, 120, 1.2)
@@ -187,11 +192,19 @@ for percent in allowed:
     scales(percent); start(); unit = phone()[3]
     check('scale %d' % percent, abs(unit * 100 - percent) < 1, unit)
     shape('9-%d-pro' % percent, 'pro')
-    drag(200, 868, 200, 640, .4, up=False); shape('9-%d-held' % percent, 'pro'); mouse(4); time.sleep(.5)
+    drag(200, 868, 200, 640, .4, up=False); shape('9-%d-held' % percent, 'pro'); release()
     shape('9-%d-home' % percent, 'pro'); tap(60, 120, 1.2)
     rotate(); shape('9-%d-wide' % percent, 'pro', True); rotate()
     model(2); shape('9-%d-pad' % percent, 'pad'); model(0); stop()
-scales(100)
+# Changing it while the simulator is open, as a move to another screen does
+scales(100); start(); shape('9-live-100', 'pro')
+for percent in (allowed[-1], 100):
+    scales(percent); shape('9-live-to-%d' % percent, 'pro')
+    _, top, _, tall = client(); work = wintypes.RECT(); user.SystemParametersInfoW(48, 0, byref(work), 0)
+    check('on the screen', top + tall <= work.bottom, top + tall, work.bottom)
+stop()
+with open(os.path.join(out, 'log.txt'), encoding='utf-8', errors='replace') as f: missing = f.read().count('Frame bounds')
+check('letters', missing < 20, missing, 'missing')
 
 for f in glob.glob(os.path.expanduser('~/Downloads/**/Simulator *'), recursive=True):
     shutil.move(f, os.path.join(out, os.path.basename(f).replace(' ', '-')))

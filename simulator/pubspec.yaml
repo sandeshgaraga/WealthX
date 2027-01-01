@@ -1,7 +1,7 @@
 name: iphone_simulator
 description: iPhone simulator for Windows. Runs MoneyQuest's iPhone code with the iOS side drawn by Flutter.
 publish_to: 'none'
-version: 2.0.0+1
+version: 2.1.0+1
 
 environment:
   sdk: '>=3.9.0 <4.0.0'

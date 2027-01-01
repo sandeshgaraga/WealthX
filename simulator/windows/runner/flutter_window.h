@@ -45,8 +45,12 @@ class FlutterWindow : public Win32Window {
   // The size of a window that shows the phone at this scale.
   SIZE SizeAt(const Around& around, double scale);
 
-  // Gives the window the phone's shape, where it is now.
-  void Fit();
+  // The scale the phone has now.
+  double Scale();
+
+  // Gives the window the phone's shape, where it is now. The phone gets this
+  // scale, or the largest that fits on the screen.
+  void Fit(double scale);
 
   // Keeps that shape while an edge of the window is dragged.
   void KeepShape(WPARAM edge, RECT* rect);
@@ -56,7 +60,9 @@ class FlutterWindow : public Win32Window {
 
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
   Phone phone_ = {};
+  bool moving_ = false;
   bool resized_ = false;
+  bool other_screen_ = false;
   bool fit_later_ = false;
 
   // The Flutter instance hosted by this window.

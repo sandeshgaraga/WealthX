@@ -271,8 +271,40 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RepaintBoundary(key: _window, child: _buildWindow(context));
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: RepaintBoundary(key: _window, child: _buildWindow(context)),
+      ),
+      Positioned(
+        left: 20,
+        right: 20,
+        bottom: 20,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: _note == null ? 0 : 1,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xEE1D1D1F),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  _note ?? '',
+                  style: ui(13, FontWeight.w500, _white),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 
   Widget _buildWindow(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
@@ -296,33 +328,6 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
           ),
         ),
         if (_choosing) ..._models(),
-        Positioned(
-          left: 20,
-          right: 20,
-          bottom: 20,
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
-              opacity: _note == null ? 0 : 1,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xEE1D1D1F),
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    _note ?? '',
-                    style: ui(13, FontWeight.w500, _white),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ],
     ),
   );

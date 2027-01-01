@@ -217,16 +217,24 @@ class _RenderGlass extends RenderProxyBox {
   for (var i = chain.length - 1; i > 0; i--) {
     final l = chain[i] as ContainerLayer;
     if (l is RoundedLayer) {
-      final cut = MatrixUtils.transformRect(matrix, l.cut.outerRect);
+      final box = _whole(MatrixUtils.transformRect(matrix, l.cut.outerRect));
       corner = Offset(
-        math.max(corner.dx, cut.left.roundToDouble()),
-        math.max(corner.dy, cut.top.roundToDouble()),
+        math.max(corner.dx, box.left),
+        math.max(corner.dy, box.top),
       );
     }
     if (l != stop) l.applyTransform(chain[i - 1], matrix);
   }
   return (matrix, corner);
 }
+
+/// The whole pixels inside [r]
+Rect _whole(Rect r) => Rect.fromLTRB(
+  (r.left - .01).ceilToDouble(),
+  (r.top - .01).ceilToDouble(),
+  (r.right + .01).floorToDouble(),
+  (r.bottom + .01).floorToDouble(),
+);
 
 /// Runs a shader over what has been drawn so far inside [rect]. The shader
 /// works in pixels.
@@ -359,20 +367,31 @@ class RoundedLayer extends ContainerLayer {
     final box = cut.outerRect;
     final (matrix, _) = _place(this);
     final scale = matrix.getMaxScaleOnAxis();
-    // Past the clip on all sides, which may round to a pixel further out
-    final margin = 2 / scale;
+    // The clip goes along whole pixels, and never past the edge. Impeller
+    // rounds clips outward only when it draws, not when it gathers the letters
+    // it needs, and then shows pieces of other text in place of missing ones.
+    final pixels = MatrixUtils.transformRect(matrix, box);
+    final whole = _whole(pixels);
+    final clip = Rect.fromLTRB(
+      box.left + (whole.left - pixels.left) / scale,
+      box.top + (whole.top - pixels.top) / scale,
+      box.right + (whole.right - pixels.right) / scale,
+      box.bottom + (whole.bottom - pixels.bottom) / scale,
+    );
+    final mask = clip.inflate(2 / scale);
     for (final (i, v) in [
+      box.left - mask.left,
+      box.top - mask.top,
       box.width,
       box.height,
       cut.tlRadiusX,
       scale,
-      margin,
     ].indexed) {
       _shader.setFloat(i, v);
     }
     builder
-      ..pushClipRect(box, clipBehavior: Clip.hardEdge)
-      ..pushShaderMask(_shader, box.inflate(margin), BlendMode.dstIn);
+      ..pushClipRect(clip, clipBehavior: Clip.hardEdge)
+      ..pushShaderMask(_shader, mask, BlendMode.dstIn);
     addChildrenToScene(builder);
     builder
       ..pop()
