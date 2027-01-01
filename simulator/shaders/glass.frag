@@ -1,6 +1,6 @@
 #version 460 core
 // Liquid Glass. Bends, blurs and tints what is behind a rounded shape, and adds
-// the light that catches its edge. The blur runs before this.
+// the light that catches its edge.
 #include <flutter/runtime_effect.glsl>
 precision highp float;
 
@@ -11,9 +11,29 @@ uniform vec4 u_look;     // pixels per point, opacity, dark, clear
 uniform vec4 u_top;      // the material's color at the top
 uniform vec4 u_bottom;   // and at the bottom
 uniform vec4 u_glow;     // touch x and y in points, strength, color boost
+uniform float u_blur;
 uniform sampler2D u_behind;
 
 out vec4 color;
+
+// A soft blur of what is behind, [u_blur] pixels wide
+vec3 behind(vec2 at) {
+  vec2 low = vec2(0.5) / u_size, high = 1.0 - low;
+  vec3 sum = texture(u_behind, clamp(at / u_size, low, high)).rgb;
+  if (u_blur < 0.2) return sum;
+  float total = 1.0;
+  // Points on a spiral, closer together near the middle
+  for (int i = 1; i <= 24; i++) {
+    float f = float(i) / 24.0;
+    float a = float(i) * 2.399963;
+    float d = sqrt(f) * 2.1;
+    float w = exp(-0.5 * d * d);
+    vec2 p = at + vec2(cos(a), sin(a)) * d * u_blur;
+    sum += texture(u_behind, clamp(p / u_size, low, high)).rgb * w;
+    total += w;
+  }
+  return sum / total;
+}
 
 // How far light bends through the edge, from the rim (0) inward (1): Snell's
 // law on a squircle-shaped bevel
@@ -50,11 +70,7 @@ void main() {
   float cover = clamp(dist * scale + 0.5, 0.0, 1.0) * u_look.y;
   float t = clamp(dist / u_lens.y, 0.004, 1.0);
   vec2 shift = -n * (t < 1.0 ? bend(t) : 0.0) * u_lens.z - p * u_lens.w;
-  vec2 uv = clamp((pixel + shift * scale) / u_size, vec2(0.0), vec2(1.0));
-#ifdef FLIP_Y
-  uv.y = 1.0 - uv.y;
-#endif
-  vec3 c = texture(u_behind, uv).rgb;
+  vec3 c = behind(pixel + shift * scale);
 
   float dark = u_look.z, clear = u_look.w;
   c = mix(vec3(dot(c, vec3(0.213, 0.715, 0.072))), c, u_glow.w);
@@ -85,6 +101,6 @@ void main() {
   c = mix(c, vec3(1.0), rim);
 
   float glow = clamp(1.0 - distance(p + half_, u_glow.xy) / 90.0, 0.0, 1.0);
-  c = mix(c, vec3(1.0), 0.55 * glow * u_glow.z);
+  c = mix(c, vec3(1.0), (dark > 0.5 ? 0.18 : 0.5) * glow * u_glow.z);
   color = vec4(c * cover, cover);
 }

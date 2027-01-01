@@ -241,17 +241,24 @@ class BehindLayer extends ContainerLayer {
     for (final v in values(scale)) {
       _shader.setFloat(i++, v.toDouble());
     }
+    // A wide blur is the engine's. The usual small one is part of the shader,
+    // which only touches the glass and not the whole screen.
+    final wide = blur > 6;
+    _shader.setFloat(i, wide ? 0 : blur * scale);
+    final shader = ui.ImageFilter.shader(_shader);
     builder
       ..pushClipRect(rect.inflate(1))
       ..pushBackdropFilter(
-        ui.ImageFilter.compose(
-          outer: ui.ImageFilter.shader(_shader),
-          inner: ui.ImageFilter.blur(
-            sigmaX: blur,
-            sigmaY: blur,
-            tileMode: TileMode.clamp,
-          ),
-        ),
+        wide
+            ? ui.ImageFilter.compose(
+                outer: shader,
+                inner: ui.ImageFilter.blur(
+                  sigmaX: blur,
+                  sigmaY: blur,
+                  tileMode: TileMode.clamp,
+                ),
+              )
+            : shader,
       )
       ..pop()
       ..pop();

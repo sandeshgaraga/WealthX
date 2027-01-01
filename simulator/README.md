@@ -1,15 +1,26 @@
 # iPhone simulator for Windows
 
-Runs MoneyQuest's iPhone code in Chrome or Edge, in an iPhone or iPad window, with Liquid Glass that bends and blurs what is behind it.
+Runs MoneyQuest's iPhone code in a Windows app that looks like an iPhone or iPad, with Liquid Glass that bends and blurs what is behind it.
 
-It is not Apple's simulator, which only runs on a Mac. The app's Dart code is the same code an iPhone runs, down to the calls `cupertino_native_better` makes to iOS. The iOS side of those calls is redrawn in `web/simulator.js`, so the glass is a close copy, matched to photos from Apple's simulator, and not Apple's own.
+It is not Apple's simulator, which only runs on a Mac. The app's Dart code is the same code an iPhone runs, down to the calls `cupertino_native_better` makes to iOS. The iOS side of those calls is redrawn in `lib/controls.dart`, so the glass is a close copy and not Apple's own. Sizes and colors come from photos of Apple's simulator (the `ios-screenshots-*` branches) and, where those show nothing, from a community iOS kit on Figma.
 
 ## Use it
 
-- `Run simulator.bat` starts the app from your code. Save a change in `lib`, then press `r` in the black window to see it. Needs Flutter and Chrome.
-- `Make one file.bat` builds `build/iPhone Simulator.html`, which opens with a double-click and needs nothing installed.
+- **Installed app:** run `iPhone Simulator Setup.exe` from the `simulator-windows` branch. It holds MoneyQuest as it was when the setup was built.
+- **Live from your code:** `Run simulator.bat`. Save a change in `lib`, then press `r` in the black window to see it. Needs Flutter and Visual Studio with "Desktop development with C++".
 
-Swipe up from the bottom bar, or press Ctrl+Shift+H, for the home screen. The toolbar has screenshots, rotation, dark mode and the choice of device. The Settings app on the home screen switches the glass between Clear, Tinted and Reduce Transparency.
+Put `[simulator]` in a commit message on `moneyquest-liquid-glass` or `iphone-simulator`, or start "Simulator for Windows" in the Actions tab, and GitHub builds a new setup. It also opens the app on Windows, uses it, and leaves pictures next to the setup.
+
+| | |
+|---|---|
+| Home screen | swipe up from the bottom bar, or Ctrl+Shift+H |
+| Screenshot, full iPhone size, into Downloads | Ctrl+S |
+| Rotate | Ctrl+Left or Ctrl+Right |
+| Light or dark | Ctrl+Shift+A |
+| Lock or wake | click the button on the phone's right side |
+| iPhone or iPad | click the device's name |
+
+The Settings app on the home screen switches the glass between Clear, Tinted and Reduce Transparency, and can erase the app's data.
 
 ## What is different from a real iPhone
 
@@ -20,6 +31,7 @@ Swipe up from the bottom bar, or press Ctrl+Shift+H, for the home screen. The to
 
 ## How it fits together
 
-- `tool/prepare.dart` copies the installed `cupertino_native_better` into `.native/` and points its iOS views at `native/bridge.dart`. Run it again after updating the package. The two `.bat` files do.
-- `lib/main.dart` starts the app with the iPhone's safe areas.
-- The app itself only has one line for this: `_native` in `lib/widgets/glass.dart` accepts `IPHONE_SIM`.
+- `tool/prepare.dart` copies the installed `cupertino_native_better` into `.native/` and points its iOS views at `native/bridge.dart`. Run it again after updating the package.
+- `lib/host.dart` answers the package's calls to iOS, `lib/controls.dart` draws the controls, `lib/glass.dart` and `shaders/` the glass, `lib/shell.dart` the phone around the app.
+- `tool/as_iphone.dart` makes a release build believe it is on an iPhone by changing the copy of Flutter it is built with. GitHub does this on a throwaway copy. Don't run it on your own.
+- The Linux folder is there to try the app without Windows.

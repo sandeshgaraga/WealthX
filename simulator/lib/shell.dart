@@ -103,14 +103,14 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     phone.addListener(_changed);
-    HardwareKeyboard.instance.addHandler(_key);
+    FocusManager.instance.addEarlyKeyEventHandler(_key);
     Timer(const Duration(milliseconds: 350), () => _show(_Page.app));
   }
 
   @override
   void dispose() {
     phone.removeListener(_changed);
-    HardwareKeyboard.instance.removeHandler(_key);
+    FocusManager.instance.removeEarlyKeyEventHandler(_key);
     _noteOff?.cancel();
     for (final m in _motion.values) {
       m.dispose();
@@ -120,23 +120,63 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
 
   void _changed() => setState(() {});
 
-  bool _key(KeyEvent event) {
+  /// The PC keyboard: the window's own shortcuts, then the editing keys, which
+  /// Flutter leaves to iOS when it runs on an iPhone
+  KeyEventResult _key(KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance;
-    if (event is! KeyDownEvent || !keys.isControlPressed) return false;
-    final typing =
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<EditableText>() !=
-        null;
-    final action = switch (event.logicalKey) {
-      LogicalKeyboardKey.keyH when keys.isShiftPressed => _home,
-      LogicalKeyboardKey.keyA when keys.isShiftPressed => _flipDark,
+    final ctrl = keys.isControlPressed, shift = keys.isShiftPressed;
+    final key = event.logicalKey;
+    final field = FocusManager.instance.primaryFocus?.context;
+    if (field != null &&
+        field.findAncestorWidgetOfExactType<EditableText>() != null) {
+      final back = key == LogicalKeyboardKey.backspace;
+      final left = key == LogicalKeyboardKey.arrowLeft;
+      final home = key == LogicalKeyboardKey.home;
+      const all = SelectionChangedCause.keyboard;
+      final intent = switch (key) {
+        LogicalKeyboardKey.backspace || LogicalKeyboardKey.delete =>
+          ctrl
+              ? DeleteToNextWordBoundaryIntent(forward: !back)
+              : DeleteCharacterIntent(forward: !back),
+        LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowRight =>
+          ctrl
+              ? ExtendSelectionToNextWordBoundaryIntent(
+                  forward: !left,
+                  collapseSelection: !shift,
+                )
+              : null,
+        LogicalKeyboardKey.home ||
+        LogicalKeyboardKey.end => ExtendSelectionToLineBreakIntent(
+          forward: !home,
+          collapseSelection: !shift,
+        ),
+        LogicalKeyboardKey.keyA when ctrl && !shift =>
+          const SelectAllTextIntent(all),
+        LogicalKeyboardKey.keyC when ctrl => CopySelectionTextIntent.copy,
+        LogicalKeyboardKey.keyX when ctrl =>
+          const CopySelectionTextIntent.cut(all),
+        LogicalKeyboardKey.keyV when ctrl => const PasteTextIntent(all),
+        LogicalKeyboardKey.keyZ when ctrl =>
+          shift ? const RedoTextIntent(all) : const UndoTextIntent(all),
+        _ => null,
+      };
+      if (intent != null) {
+        Actions.maybeInvoke(field, intent);
+        return KeyEventResult.handled;
+      }
+    }
+    if (!ctrl || event is! KeyDownEvent) return KeyEventResult.ignored;
+    final action = switch (key) {
+      LogicalKeyboardKey.keyH when shift => _home,
+      LogicalKeyboardKey.keyA when shift => _flipDark,
       LogicalKeyboardKey.keyS => _shoot,
       LogicalKeyboardKey.arrowLeft ||
-      LogicalKeyboardKey.arrowRight when !typing => _rotate,
+      LogicalKeyboardKey.arrowRight => _rotate,
       _ => null,
     };
     action?.call();
-    return action != null;
+    return action == null ? KeyEventResult.ignored : KeyEventResult.handled;
   }
 
   void _show(_Page page) {
