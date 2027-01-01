@@ -155,8 +155,9 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
         LogicalKeyboardKey.keyA when ctrl && !shift =>
           const SelectAllTextIntent(all),
         LogicalKeyboardKey.keyC when ctrl => CopySelectionTextIntent.copy,
-        LogicalKeyboardKey.keyX when ctrl =>
-          const CopySelectionTextIntent.cut(all),
+        LogicalKeyboardKey.keyX when ctrl => const CopySelectionTextIntent.cut(
+          all,
+        ),
         LogicalKeyboardKey.keyV when ctrl => const PasteTextIntent(all),
         LogicalKeyboardKey.keyZ when ctrl =>
           shift ? const RedoTextIntent(all) : const UndoTextIntent(all),
@@ -172,8 +173,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
       LogicalKeyboardKey.keyH when shift => _home,
       LogicalKeyboardKey.keyA when shift => _flipDark,
       LogicalKeyboardKey.keyS => () => _shoot(shift),
-      LogicalKeyboardKey.arrowLeft ||
-      LogicalKeyboardKey.arrowRight => _rotate,
+      LogicalKeyboardKey.arrowLeft || LogicalKeyboardKey.arrowRight => _rotate,
       _ => null,
     };
     action?.call();
@@ -222,8 +222,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   Future<void> _shoot([bool window = false]) async {
     try {
       final boundary =
-          (window ? _window : Shell._screen).currentContext!
-                  .findRenderObject()!
+          (window ? _window : Shell._screen).currentContext!.findRenderObject()!
               as RenderRepaintBoundary;
       const ratio = 3.0;
       final dart_ui.Image image;
@@ -278,10 +277,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    key: _window,
-    child: _buildWindow(context),
-  );
+  Widget build(BuildContext context) =>
+      RepaintBoundary(key: _window, child: _buildWindow(context));
 
   Widget _buildWindow(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
@@ -444,8 +441,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
                     top: bezel,
                     width: size.width,
                     height: size.height,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(phone.model.corner),
+                    child: _lastingClip(
+                      radius: BorderRadius.circular(phone.model.corner),
                       child: RepaintBoundary(
                         key: Shell._screen,
                         child: _screen(context),
@@ -476,7 +473,18 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
       ),
       child: Stack(
         children: [
-          Positioned.fill(child: _HomeScreen(this)),
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: Listenable.merge(_motion.values),
+              // Not drawn while a page covers all of it
+              builder: (context, child) => Offstage(
+                offstage:
+                    _drag == null && _motion.values.any((m) => m.value == 1),
+                child: child,
+              ),
+              child: _HomeScreen(this),
+            ),
+          ),
           _page(_Page.settings, _Settings(this)),
           _page(
             _Page.app,
@@ -591,8 +599,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
               child: Transform(
                 transform: Matrix4.translationValues(now.left, now.top, 0)
                   ..scaleByDouble(zoom, zoom, 1, 1),
-                child: ClipRRect(
-                  clipBehavior: whole ? Clip.none : Clip.antiAlias,
+                child: _lastingClip(
+                  behavior: whole ? Clip.none : Clip.antiAlias,
                   clipper: whole
                       ? null
                       : _Cut(
@@ -684,6 +692,27 @@ class _Frame extends CustomPainter {
 
   @override
   bool shouldRepaint(_Frame old) => old.model != model || old.wide != wide;
+}
+
+/// A rounded clip that lasts. When a clip inside it changes nothing, as a
+/// full-screen list's does, Flutter's renderer forgets this one instead, and
+/// the corners turn square after the next piece of glass (see
+/// EntityPassClipStack::RecordRestore). So there are spare ones to forget.
+Widget _lastingClip({
+  required Widget child,
+  CustomClipper<RRect>? clipper,
+  BorderRadius radius = BorderRadius.zero,
+  Clip behavior = Clip.antiAlias,
+}) {
+  for (var i = 0; i < 8; i++) {
+    child = ClipRRect(
+      borderRadius: radius,
+      clipper: clipper,
+      clipBehavior: behavior,
+      child: child,
+    );
+  }
+  return child;
 }
 
 class _Hover extends StatefulWidget {
