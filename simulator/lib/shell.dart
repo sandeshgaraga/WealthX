@@ -98,6 +98,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   String? _note;
   Timer? _noteOff;
   final _alerts = <_AlertRequest>[];
+  final _window = GlobalKey();
 
   @override
   void initState() {
@@ -170,7 +171,7 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
     final action = switch (key) {
       LogicalKeyboardKey.keyH when shift => _home,
       LogicalKeyboardKey.keyA when shift => _flipDark,
-      LogicalKeyboardKey.keyS => _shoot,
+      LogicalKeyboardKey.keyS => () => _shoot(shift),
       LogicalKeyboardKey.arrowLeft ||
       LogicalKeyboardKey.arrowRight => _rotate,
       _ => null,
@@ -217,10 +218,12 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
     );
   }
 
-  Future<void> _shoot() async {
+  /// A picture of the iPhone's screen, or of the whole window
+  Future<void> _shoot([bool window = false]) async {
     try {
       final boundary =
-          Shell._screen.currentContext!.findRenderObject()!
+          (window ? _window : Shell._screen).currentContext!
+                  .findRenderObject()!
               as RenderRepaintBoundary;
       const ratio = 3.0;
       final dart_ui.Image image;
@@ -237,7 +240,8 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
           await getDownloadsDirectory() ?? await getTemporaryDirectory();
       final time = DateTime.now().toString().split('.').first;
       final name =
-          'Simulator Screenshot - ${phone.model.label} - '
+          'Simulator ${window ? 'Window' : 'Screenshot'} - '
+          '${phone.model.label} - '
           '${time.replaceAll(':', '.')}.png';
       await File(
         '${folder.path}${Platform.pathSeparator}$name',
@@ -274,7 +278,12 @@ class _BodyState extends State<_Body> with TickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => RepaintBoundary(
+    key: _window,
+    child: _buildWindow(context),
+  );
+
+  Widget _buildWindow(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
       gradient: RadialGradient(
         center: Alignment.topCenter,

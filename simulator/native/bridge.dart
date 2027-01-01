@@ -35,3 +35,23 @@ class SimUiKitView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => builder(this);
 }
+
+/// Cuts off a tab bar's shadow where iOS does, 14 points above it
+class SimBarClip extends StatelessWidget {
+  const SimBarClip({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipRect(clipper: const _BarClip(), child: child);
+}
+
+class _BarClip extends CustomClipper<Rect> {
+  const _BarClip();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -14, size.width, size.height);
+
+  @override
+  bool shouldReclip(_BarClip oldClipper) => false;
+}

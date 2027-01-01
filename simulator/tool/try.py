@@ -56,8 +56,30 @@ drag(60, 809, 125, 809, .2, up=False); shot('6-held'); mouse(4); time.sleep(1)
 key(0x11, False); key(0x53); key(0x11, True)
 time.sleep(1.5); shot('7-screenshot')
 drag(200, 868, 200, 500, 1.2); shot('8-home')
+# Pictures of the whole window, sharp enough for a phone
+def whole():
+    key(0x11, False); key(0x10, False); key(0x53); key(0x10, True); key(0x11, True); time.sleep(4.5)
+def combo(code): key(0x11, False); key(0x10, False); key(code); key(0x10, True); key(0x11, True); time.sleep(1.2)
+def press(x, y):  # a place in the window itself
+    user.SetCursorPos(int(origin.x + x), int(origin.y + y)); time.sleep(.05); mouse(2); time.sleep(.1); mouse(4); time.sleep(.8)
+def model(row):
+    press(W / 2 - 100, 33)
+    if row is not None: press(W / 2, 62 + 6 + 38 * row + 19); time.sleep(.8)
+whole()                                    # home screen
+tap(60, 120, 1.2); tap(340, 809)
+drag(200, 700, 200, 200); drag(200, 700, 200, 200, 1.5)
+user.SetCursorPos(*at(200, 700)); mouse(2); time.sleep(1.2); mouse(4); time.sleep(4)  # sample progress
+shot('a-sample'); drag(200, 250, 200, 760); drag(200, 250, 200, 760, 1.5)
+for x in (60, 130, 200, 270, 340): tap(x, 809, 1.2); whole()
+tap(130, 809); tap(200, 590, 1.2); drag(60, 541, 130, 541, .5, up=False); whole(); mouse(4); time.sleep(.5); tap(38, 90, 1)
+tap(60, 809); model(None); whole(); press(W / 2, H - 6)
+combo(0x41); whole(); combo(0x41)          # dark
+combo(0x48); tap(200, 790, 1.2); whole(); combo(0x48); tap(60, 120, 1.2)
+key(0x11, False); key(0x27); key(0x11, True); time.sleep(1); whole()
+key(0x11, False); key(0x27); key(0x11, True); time.sleep(1)
+model(2); whole()
 print('still running', app.poll() is None)
 app.kill()
 for root, _, files in os.walk(os.path.expanduser('~/Downloads')):
     for f in files:
-        if f.startswith('Simulator Screenshot'): shutil.move(os.path.join(root, f), os.path.join(out, '9-saved.png'))
+        if f.startswith('Simulator '): shutil.move(os.path.join(root, f), os.path.join(out, f.replace(' ', '-')))

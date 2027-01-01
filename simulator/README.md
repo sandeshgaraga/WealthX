@@ -15,6 +15,7 @@ Put `[simulator]` in a commit message on `moneyquest-liquid-glass` or `iphone-si
 |---|---|
 | Home screen | swipe up from the bottom bar, or Ctrl+Shift+H |
 | Screenshot, full iPhone size, into Downloads | Ctrl+S |
+| Picture of the whole window, into Downloads | Ctrl+Shift+S |
 | Rotate | Ctrl+Left or Ctrl+Right |
 | Light or dark | Ctrl+Shift+A |
 | Lock or wake | click the button on the phone's right side |

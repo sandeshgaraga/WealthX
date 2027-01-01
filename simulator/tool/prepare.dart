@@ -47,6 +47,10 @@ void main() {
           "import 'package:cupertino_native_better/sim/platform.dart';",
         )
         .replaceAll(RegExp(r'\bkIsWeb\b'), 'false');
+    // On an iPhone the bar's shadow reaches a little past its view
+    if (path.endsWith('components/tab_bar.dart')) {
+      patched = patched.replaceAll('child: ClipRect(', 'child: SimBarClip(');
+    }
     final views = RegExp(r'(?<![A-Za-z`])UiKitView\(');
     if (views.hasMatch(patched)) {
       patched = patched.replaceAll(views, 'SimUiKitView(');

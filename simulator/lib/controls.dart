@@ -34,6 +34,9 @@ TextStyle ui(double size, FontWeight weight, Color color, {double? height}) =>
 Color? argb(Object? v) => v is num ? Color(v.toInt()) : null;
 double? number(Object? v) => v is num ? v.toDouble() : null;
 
+/// Symbols Apple draws larger than CupertinoIcons does, from its photos
+const _larger = {'book.fill': 1.2, 'gamecontroller.fill': 1.28};
+
 /// An SF Symbol, or the closest drawing there is of it
 class Symbol extends StatelessWidget {
   const Symbol(this.name, {super.key, required this.size, required this.color});
@@ -56,7 +59,7 @@ class Symbol extends StatelessWidget {
     }
     return Icon(
       symbols[name] ?? Icons.crop_square,
-      size: size,
+      size: size * (_larger[name] ?? 1),
       color: color,
       textDirection: TextDirection.ltr,
     );
