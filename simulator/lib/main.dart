@@ -5,6 +5,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show FramePhase;
 
 import 'package:cupertino_native_better/sim/bridge.dart';
 import 'package:flutter/foundation.dart';
