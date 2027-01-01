@@ -3,6 +3,7 @@
 /// the app still looks right on a PC, Android or an older iPhone.
 library;
 
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
@@ -339,25 +340,43 @@ class GlassTabScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
+    final media = MediaQuery.of(context);
     if (_native) {
-      return CNTabScaffold(
-        items: [
-          for (final tab in tabs)
-            CNTabBarItem(
-              label: tab.label,
-              icon: CNSymbol(tab.symbol, size: 18),
+      // The system bar is 83 points tall and already leaves room for the home
+      // indicator under its glass, so it goes right at the edge of the screen.
+      // CNTabScaffold would add the safe area a second time.
+      return Stack(
+        children: [
+          MediaQuery(
+            data: media.copyWith(
+              padding: media.padding.copyWith(
+                bottom: math.max(media.padding.bottom + 49, 64),
+              ),
             ),
+            child: body,
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: CNTabBar(
+              items: [
+                for (final tab in tabs)
+                  CNTabBarItem(
+                    label: tab.label,
+                    icon: CNSymbol(tab.symbol, size: 18),
+                  ),
+              ],
+              currentIndex: index,
+              onTap: onTap,
+              tint: pal.accent,
+            ),
+          ),
         ],
-        currentIndex: index,
-        onTap: onTap,
-        tint: pal.accent,
-        // The page background is already behind this
-        backgroundColor: const Color(0x00000000),
-        body: body,
       );
     }
-    final media = MediaQuery.of(context);
-    final gap = media.padding.bottom > 0 ? media.padding.bottom : 14.0;
+    // As far from the edge as the system's bar
+    final gap = media.padding.bottom > 0 ? 21.0 : 14.0;
     return Stack(
       children: [
         MediaQuery(

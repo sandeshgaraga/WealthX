@@ -29,6 +29,19 @@ Future<void> _tell(String name) async {
   }
 }
 
+/// Scrolls the page that is showing, to see text pass behind the bars
+void _scroll(double offset) {
+  void visit(Element e) {
+    if (e is StatefulElement && e.state is ScrollableState) {
+      (e.state as ScrollableState).position.jumpTo(offset);
+    } else {
+      e.visitChildren(visit);
+    }
+  }
+
+  WidgetsBinding.instance.rootElement!.visitChildren(visit);
+}
+
 NavigatorState get _navigator {
   NavigatorState? found;
   void visit(Element e) {
@@ -67,6 +80,8 @@ Future<void> main() async {
   }
 
   final topic = sampleTopics[1];
+  // The first native glass takes a moment to appear
+  await Future<void>.delayed(const Duration(seconds: 4));
   const tabs = ['learn', 'play', 'goals', 'shop', 'me'];
   for (final (i, tab) in tabs.indexed) {
     await show('0${i + 1}-$tab', Shell(initialTab: i));
@@ -80,6 +95,10 @@ Future<void> main() async {
   await show('09-sort', const SortScreen());
   await show('10-grower', const GrowerScreen());
   await show('11-budget', const BudgetScreen());
+
+  await show('11-learn-top', const Shell());
+  _scroll(150);
+  await photo('11-learn-scrolled');
 
   // A real push and pop, to see the native views come back
   await show('12-before-push', const Shell());

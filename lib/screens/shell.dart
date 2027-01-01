@@ -82,19 +82,13 @@ class _TopBar extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(
         top: MediaQuery.paddingOf(context).top + 6,
-        bottom: 14,
+        bottom: 10,
       ),
-      // Pages scroll underneath and fade out, so the glass has something to bend
+      // Solid, so pages scroll out of sight behind it
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            pal.skyTop,
-            pal.skyTop.withValues(alpha: .85),
-            pal.skyTop.withValues(alpha: 0),
-          ],
-          stops: const [0, .6, 1],
+        color: pal.skyTop,
+        border: Border(
+          bottom: BorderSide(color: pal.wave.withValues(alpha: .35)),
         ),
       ),
       child: PageWidth(
@@ -198,7 +192,7 @@ class TabPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     key: PageStorageKey(name),
     padding: EdgeInsets.only(
-      top: MediaQuery.paddingOf(context).top + 58,
+      top: MediaQuery.paddingOf(context).top + 64,
       bottom: MediaQuery.paddingOf(context).bottom + 28,
     ),
     children: [for (final child in children) PageWidth(child: child)],
