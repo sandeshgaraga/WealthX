@@ -27,16 +27,18 @@ jobs:
       - name: Add the parts of Windows some PCs lack
         run: |
           for f in msvcp140.dll vcruntime140.dll vcruntime140_1.dll; do cp "/c/Windows/System32/$f" build/windows/x64/runner/Release/; done
-      - name: Try it
-        run: |
-          pip install -q pillow
-          python tool/try.py "build/windows/x64/runner/Release/iphone_simulator.exe" build/out
       - name: Make the installer
         run: |
           iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -f "$iscc" ] || choco install innosetup -y --no-progress
+          mkdir -p build/out
           "$iscc" //Q installer.iss
           cp "build/iPhone Simulator Setup.exe" build/out/
+      - name: Install it and try it
+        run: |
+          pip install -q pillow
+          "build/out/iPhone Simulator Setup.exe" //VERYSILENT //SUPPRESSMSGBOXES
+          python tool/try.py "$(cygpath "$LOCALAPPDATA")/Programs/iPhone Simulator/iphone_simulator.exe" build/out
       - name: Put it on the simulator-windows branch
         if: always()
         run: |

@@ -1,6 +1,6 @@
 """Opens the built app on Windows, uses it like a person would and takes
 pictures. Used by the GitHub workflow.  python tool/try.py <exe> <folder>"""
-import ctypes, os, subprocess, sys, time
+import ctypes, os, shutil, subprocess, sys, time
 from ctypes import wintypes
 from PIL import ImageGrab
 
@@ -60,4 +60,4 @@ print('still running', app.poll() is None)
 app.kill()
 for root, _, files in os.walk(os.path.expanduser('~/Downloads')):
     for f in files:
-        if f.startswith('Simulator Screenshot'): os.replace(os.path.join(root, f), os.path.join(out, '9-saved.png'))
+        if f.startswith('Simulator Screenshot'): shutil.move(os.path.join(root, f), os.path.join(out, '9-saved.png'))
