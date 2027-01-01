@@ -1,7 +1,7 @@
 name: iphone_simulator
-description: Runs MoneyQuest's iPhone code in a browser, with the native Liquid Glass views drawn for the web.
+description: iPhone simulator for Windows. Runs MoneyQuest's iPhone code with the iOS side drawn by Flutter.
 publish_to: 'none'
-version: 1.0.0
+version: 2.0.0+1
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -9,10 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_web_plugins:
-    sdk: flutter
   cupertino_icons: ^1.0.8
   cupertino_native_better: any
+  path_provider: ^2.1.0
+  shared_preferences: ^2.2.0
   money_quest:
     path: ../
 
@@ -23,6 +23,11 @@ dependency_overrides:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon.png
+  shaders:
+    - shaders/glass.frag
+    - shaders/edge.frag
   fonts:
     # San Francisco can't be shipped off Apple devices. Inter is the closest match.
     - family: CupertinoSystemText

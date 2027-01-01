@@ -1,55 +1,115 @@
-/// Starts MoneyQuest as if on an iPhone: with the device's safe areas, and with
-/// the native side of cupertino_native_better answered by web/simulator.js.
+/// Starts MoneyQuest on a simulated iPhone: with the device's screen and safe
+/// areas, the mouse as a finger, and the iOS side of cupertino_native_better
+/// drawn by lib/controls.dart.
 library;
 
-import 'dart:js_interop';
+import 'dart:async';
+import 'dart:io';
 
 import 'package:cupertino_native_better/sim/bridge.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:money_quest/main.dart' as app;
 
-@JS('SimDevice.insets')
-external JSArray<JSNumber> _insets();
-
-@JS('SimDevice.onChange')
-external set _onChange(JSFunction f);
+import 'device.dart';
+import 'glass.dart';
+import 'host.dart';
+import 'shell.dart';
 
 class _Binding extends WidgetsFlutterBinding {
   @override
+  BinaryMessenger createBinaryMessenger() =>
+      SimMessenger(super.createBinaryMessenger());
+
+  @override
   Widget wrapWithDefaultView(Widget rootWidget) =>
-      super.wrapWithDefaultView(_Device(child: rootWidget));
-}
+      super.wrapWithDefaultView(Shell(child: rootWidget));
 
-class _Device extends StatefulWidget {
-  const _Device({required this.child});
-  final Widget child;
+  int? _finger;
 
   @override
-  State<_Device> createState() => _DeviceState();
-}
-
-class _DeviceState extends State<_Device> {
-  @override
-  void initState() {
-    super.initState();
-    _onChange = (() => setState(() {})).toJS;
+  void handlePointerEvent(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) {
+      return super.handlePointerEvent(event);
+    }
+    final inside = Shell.onScreen(event.position);
+    switch (event) {
+      case PointerDownEvent():
+        if (inside && event.buttons != kPrimaryButton) return;
+        _finger = event.pointer;
+        event = event.copyWith(kind: PointerDeviceKind.touch);
+      case PointerMoveEvent() || PointerUpEvent() || PointerCancelEvent():
+        if (event.pointer != _finger) return;
+        event = event.copyWith(kind: PointerDeviceKind.touch);
+      case PointerHoverEvent() when inside:
+        // A finger doesn't hover
+        event = event.copyWith(position: const Offset(-1, -1));
+      case PointerScrollEvent() when inside:
+        return _roll(event);
+    }
+    super.handlePointerEvent(event);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final [top, right, bottom, left] = [
-      for (final n in _insets().toDart) n.toDartDouble,
-    ];
-    final safe = EdgeInsets.fromLTRB(left, top, right, bottom);
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(padding: safe, viewPadding: safe),
-      child: widget.child,
-    );
+  // A mouse wheel turns in steps. Glides instead of jumping.
+  PointerScrollEvent? _wheel;
+  Offset _left = Offset.zero;
+
+  void _roll(PointerScrollEvent event) {
+    final idle = _wheel == null;
+    _wheel = event;
+    _left += event.scrollDelta / Shell.scale;
+    if (idle) _rollOn();
   }
+
+  void _rollOn() {
+    final part = _left.distance < 1 ? _left : _left * .22;
+    _left -= part;
+    super.handlePointerEvent(_wheel!.by(part));
+    if (_left == Offset.zero) {
+      _wheel = null;
+    } else {
+      scheduleFrameCallback((_) => _rollOn());
+      scheduleFrame();
+    }
+  }
+}
+
+extension on PointerScrollEvent {
+  PointerScrollEvent by(Offset scrollDelta) => PointerScrollEvent(
+    viewId: viewId,
+    timeStamp: timeStamp,
+    kind: kind,
+    device: device,
+    position: position,
+    scrollDelta: scrollDelta,
+  );
 }
 
 Future<void> main() async {
+  // Release builds get this from tool/as_iphone.dart
+  if (kDebugMode) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
   _Binding();
-  registerNativeChannels();
+  SimUiKitView.builder = NativeHost.new;
+  SimHost.handle('cn_alert', (method, args) => Shell.alert(method, args));
+  SimHost.handle('cupertino_native', (_, _) async => null);
+  if (Platform.environment['SIM_TIMINGS'] case final path?) _time(path);
+  await Future.wait([phone.load(), GlassShaders.load()]);
+  restartWith(app.main);
   await app.main();
+}
+
+/// Notes how long each frame took, for tool/try.py
+void _time(String path) {
+  final out = File(path).openWrite();
+  SchedulerBinding.instance.addTimingsCallback((frames) {
+    for (final f in frames) {
+      out.writeln(
+        '${f.timestampInMicroseconds(FramePhase.buildStart)} '
+        '${f.buildDuration.inMicroseconds} ${f.rasterDuration.inMicroseconds}',
+      );
+    }
+  });
 }

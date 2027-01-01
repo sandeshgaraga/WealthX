@@ -1,5 +1,5 @@
 // Copies the version of cupertino_native_better the app uses into
-// .native/ and swaps its iOS platform views for ones the browser can draw.
+// .native/ and swaps its iOS platform views for ones the simulator draws.
 // Run from this folder, after `flutter pub get` in the app.
 import 'dart:convert';
 import 'dart:io';
@@ -23,18 +23,12 @@ void main() {
   to.createSync(recursive: true);
 
   // Without the plugin section, so no iOS code is looked for
-  final spec = File.fromUri(from.uri.resolve('pubspec.yaml'))
-      .readAsStringSync()
-      .replaceAll('\r\n', '\n');
-  File('${to.path}/pubspec.yaml').writeAsStringSync(
-    spec
-        .split(RegExp(r'^flutter:$', multiLine: true))
-        .first
-        .replaceFirst(
-          '  plugin_platform_interface:',
-          '  flutter_web_plugins:\n    sdk: flutter\n  plugin_platform_interface:',
-        ),
-  );
+  final spec = File.fromUri(
+    from.uri.resolve('pubspec.yaml'),
+  ).readAsStringSync().replaceAll('\r\n', '\n');
+  File(
+    '${to.path}/pubspec.yaml',
+  ).writeAsStringSync(spec.split(RegExp(r'^flutter:$', multiLine: true)).first);
   final license = File.fromUri(from.uri.resolve('LICENSE'));
   if (license.existsSync()) license.copySync('${to.path}/LICENSE');
 

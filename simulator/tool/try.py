@@ -1,0 +1,58 @@
+"""Opens the built app on Windows, uses it like a person would and takes
+pictures. Used by the GitHub workflow.  python tool/try.py <exe> <folder>"""
+import ctypes, os, subprocess, sys, time
+from ctypes import wintypes
+from PIL import ImageGrab
+
+exe, out = sys.argv[1], os.path.abspath(sys.argv[2])
+os.makedirs(out, exist_ok=True)
+user = ctypes.windll.user32
+user.SetProcessDPIAware()
+timings = os.path.join(out, 'timings.txt')
+log = open(os.path.join(out, 'log.txt'), 'w')
+app = subprocess.Popen([exe], env={**os.environ, 'SIM_TIMINGS': timings}, stdout=log, stderr=log)
+window = 0
+for _ in range(60):
+    time.sleep(.5)
+    window = user.FindWindowW(None, 'iPhone Simulator')
+    if window and user.IsWindowVisible(window): break
+print('window', window, 'still running', app.poll() is None)
+time.sleep(4)
+if len(sys.argv) > 3:
+    w, h = map(int, sys.argv[3].split('x'))
+    user.MoveWindow(window, 0, 0, w, h, True); time.sleep(1)
+user.SetForegroundWindow(window)
+area = wintypes.RECT(); user.GetClientRect(window, ctypes.byref(area))
+origin = wintypes.POINT(0, 0); user.ClientToScreen(window, ctypes.byref(origin))
+W, H = area.right, area.bottom
+# The same sums as _stage in lib/shell.dart
+k = min(1, (W - 20) / 442, (H - 78) / 908)
+left, top = (W - 436 * k) / 2 + 17 * k, 66 + (H - 78 - 908 * k) / 2 + 17 * k
+at = lambda x, y: (int(origin.x + left + x * k), int(origin.y + top + y * k))
+def mouse(flag): user.mouse_event(flag, 0, 0, 0, 0)
+def tap(x, y, wait=.9):
+    user.SetCursorPos(*at(x, y)); time.sleep(.05); mouse(2); time.sleep(.1); mouse(4); time.sleep(wait)
+def drag(x, y, x2, y2, wait=.9, up=True):
+    user.SetCursorPos(*at(x, y)); time.sleep(.05); mouse(2)
+    for i in range(1, 16): user.SetCursorPos(*at(x + (x2 - x) * i / 15, y + (y2 - y) * i / 15)); time.sleep(.016)
+    if up: mouse(4)
+    time.sleep(wait)
+def shot(name):
+    ImageGrab.grab((origin.x, origin.y, origin.x + W, origin.y + H)).save(os.path.join(out, name + '.png')); print(name, app.poll())
+def typed(text):
+    for c in text: user.keybd_event(ord(c), 0, 0, 0); user.keybd_event(ord(c), 0, 2, 0); time.sleep(.05)
+print('size', W, H, 'scale', k)
+shot('1-welcome')
+tap(200, 570); typed('SAMM'); user.keybd_event(8, 0, 0, 0); user.keybd_event(8, 0, 2, 0); time.sleep(.3)
+shot('2-typing'); tap(200, 636, 1.5); shot('3-learn')
+for n, x in enumerate((130, 200, 270, 340, 60)): tap(x, 809); shot('4-tab%d' % n)
+drag(200, 600, 200, 300); shot('5-scrolled')
+drag(60, 809, 125, 809, .2, up=False); shot('6-held'); mouse(4); time.sleep(1)
+user.keybd_event(0x11, 0, 0, 0); user.keybd_event(0x53, 0, 0, 0); user.keybd_event(0x53, 0, 2, 0); user.keybd_event(0x11, 0, 2, 0)
+time.sleep(1.5); shot('7-screenshot')
+drag(200, 868, 200, 500, 1.2); shot('8-home')
+print('still running', app.poll() is None)
+app.kill()
+for root, _, files in os.walk(os.path.expanduser('~/Downloads')):
+    for f in files:
+        if f.startswith('Simulator Screenshot'): os.replace(os.path.join(root, f), os.path.join(out, '9-saved.png'))

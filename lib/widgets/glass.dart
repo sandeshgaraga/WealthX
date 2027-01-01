@@ -12,11 +12,8 @@ import 'package:flutter/foundation.dart';
 
 import '../theme/palette.dart';
 
-// The package's version check throws on the web, except in simulator/, which
-// brings its own copy and draws the native views
-const _simulator = bool.fromEnvironment('IPHONE_SIM');
-bool get _native =>
-    (_simulator || !kIsWeb) && PlatformVersion.shouldUseNativeGlass;
+// The package's version check throws on the web
+bool get _native => !kIsWeb && PlatformVersion.shouldUseNativeGlass;
 
 class Glass extends StatelessWidget {
   const Glass({super.key, required this.child, this.radius = 100});
