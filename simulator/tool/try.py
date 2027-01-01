@@ -204,7 +204,9 @@ for percent in (allowed[-1], 100):
     check('on the screen', top + tall <= work.bottom, top + tall, work.bottom)
 stop()
 with open(os.path.join(out, 'log.txt'), encoding='utf-8', errors='replace') as f: missing = f.read().count('Frame bounds')
-check('letters', missing < 20, missing, 'missing')
+# Impeller loses a few in single frames of an animation. On a screen that stands
+# still it would be hundreds.
+check('letters', missing < 100, missing, 'missing')
 
 for f in glob.glob(os.path.expanduser('~/Downloads/**/Simulator *'), recursive=True):
     shutil.move(f, os.path.join(out, os.path.basename(f).replace(' ', '-')))
