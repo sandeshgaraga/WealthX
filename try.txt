@@ -1,0 +1,101 @@
+display (1920, 1080) of [(640, 480), (800, 600), (1024, 768), (1152, 864), (1280, 720), (1280, 800), (1280, 1024), (1366, 768), (1440, 900), (1600, 900), (1600, 1200), (1680, 1050), (1920, 1080)] answer 0
+window 721354 still running True client (726, 36, 468, 990) phone [33.0, 83.0, 1.0, 1.0]
+ok   3-learn fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   3-learn has clean edges 0 []
+ok   4-tab0 fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   4-tab0 has clean edges 0 []
+ok   4-tab1 fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   4-tab1 has clean edges 0 []
+ok   4-tab2 fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   4-tab2 has clean edges 0 []
+ok   4-tab3 fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   4-tab3 has clean edges 0 []
+ok   4-tab4 fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   4-tab4 has clean edges 0 []
+ok   5-scrolled fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   5-scrolled has clean edges 0 []
+ok   7-max fills the window client (472, 1000) scale 0.927 room [16.2, 16.2, 15.8]
+ok   7-max has clean edges 0 []
+ok   7-max-wide fills the window client (950, 522) scale 0.927 room [16.2, 16.2, 16.5]
+ok   7-max-wide has clean edges 0 []
+ok   7-pad fills the window client (673, 1000) scale 0.737 room [16.5, 16.5, 16.2]
+ok   7-pad has clean edges 0 []
+ok   7-pad-wide fills the window client (950, 723) scale 0.737 room [16.5, 16.5, 16.7]
+ok   7-pad-wide has clean edges 0 []
+ok   7-pro fills the window client (468, 990) scale 1.0 room [16.0, 16.0, 16.0]
+ok   7-pro has clean edges 0 []
+ok   7-pro-wide fills the window client (940, 518) scale 1.0 room [16.0, 16.0, 16.0]
+ok   7-pro-wide has clean edges 0 []
+ok   back to the first size (726, 36, 468, 990) (724, 31, 468, 990)
+ok   8-smaller fills the window client (349, 742) scale 0.726 room [16.7, 15.7, 15.8]
+ok   8-smaller has clean edges 0 []
+ok   8-smaller-max fills the window client (377, 802) scale 0.727 room [16.6, 15.6, 16.4]
+ok   8-smaller-max has clean edges 0 []
+ok   same scale 0.7263681592039801 0.7272727272727273
+ok   8-restored-pad fills the window client (663, 986) scale 0.727 room [16.6, 15.6, 16.4]
+ok   8-restored-pad has clean edges 0 []
+ok   8-largest fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   8-largest has clean edges 0 []
+still running True
+scales [100, 125, 150, 175]
+scale 100 answer 0
+ok   scale 100 1.0
+ok   9-100-pro fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   9-100-pro has clean edges 0 []
+ok   9-100-held fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   9-100-held has clean edges 0 []
+ok   9-100-home fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   9-100-home has clean edges 0 []
+ok   9-100-wide fills the window client (950, 523) scale 1.01 room [16.8, 15.8, 16.7]
+ok   9-100-wide has clean edges 0 []
+ok   9-100-pad fills the window client (673, 1000) scale 0.737 room [16.5, 16.5, 16.2]
+ok   9-100-pad has clean edges 0 []
+scale 125 answer 0
+ok   scale 125 1.25
+ok   9-125-pro fills the window client (462, 981) scale 0.772 room [16.5, 16.5, 16.8]
+ok   9-125-pro has clean edges 0 []
+ok   9-125-held fills the window client (462, 981) scale 0.772 room [16.5, 16.5, 16.8]
+ok   9-125-held has clean edges 0 []
+ok   9-125-home fills the window client (462, 981) scale 0.772 room [16.5, 16.5, 16.8]
+ok   9-125-home has clean edges 0 []
+ok   9-125-wide fills the window client (919, 524) scale 0.773 room [17.3, 16.5, 16.3]
+ok   9-125-wide has clean edges 0 []
+ok   9-125-pad fills the window client (653, 981) scale 0.564 room [16.8, 16.0, 16.7]
+ok   9-125-pad has clean edges 0 []
+scale 150 answer 0
+ok   scale 150 1.5
+ok   9-150-pro fills the window client (504, 962) scale 0.615 room [34.2, 33.5, 16.5]
+ok   9-150-pro has clean edges 0 []
+ok   9-150-held fills the window client (504, 962) scale 0.615 room [34.2, 33.5, 16.5]
+ok   9-150-held has clean edges 0 []
+ok   9-150-home fills the window client (504, 962) scale 0.615 room [34.2, 33.5, 16.5]
+ok   9-150-home has clean edges 0 []
+ok   9-150-wide fills the window client (887, 526) scale 0.616 room [16.2, 16.2, 16.1]
+ok   9-150-wide has clean edges 0 []
+ok   9-150-pad fills the window client (633, 962) scale 0.449 room [15.7, 16.4, 16.1]
+ok   9-150-pad has clean edges 0 []
+scale 175 answer 0
+ok   scale 175 1.75
+ok   9-175-pro fills the window client (588, 943) scale 0.502 room [58.3, 58.9, 16.3]
+ok   9-175-pro has clean edges 0 []
+ok   9-175-held fills the window client (588, 943) scale 0.502 room [58.3, 58.9, 16.3]
+ok   9-175-held has clean edges 0 []
+ok   9-175-home fills the window client (588, 943) scale 0.502 room [58.3, 58.9, 16.3]
+ok   9-175-home has clean edges 0 []
+ok   9-175-wide fills the window client (856, 527) scale 0.502 room [16.6, 16.6, 15.9]
+ok   9-175-wide has clean edges 0 []
+ok   9-175-pad fills the window client (614, 943) scale 0.367 room [16.1, 16.6, 16.5]
+ok   9-175-pad has clean edges 0 []
+scale 100 answer 0
+ok   9-live-100 fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   9-live-100 has clean edges 0 []
+scale 175 answer 0
+ok   9-live-to-175 fills the window client (588, 943) scale 0.502 room [58.3, 58.9, 16.3]
+ok   9-live-to-175 has clean edges 0 []
+ok   on the screen 995 996
+scale 100 answer 0
+ok   9-live-to-100 fills the window client (473, 1000) scale 1.01 room [16.8, 15.8, 16.1]
+ok   9-live-to-100 has clean edges 0 []
+ok   on the screen 1031 1032
+ok   letters 19 missing
+All fine.

@@ -1,0 +1,31 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[ERROR:flutter/impeller/entity/contents/text_contents.cc(211)] Impeller validation: Frame bounds are not present in the atlas 000001A507DB49E0
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+✅ [cupertino_native_better] iOS version detected: 26
