@@ -355,6 +355,7 @@ class GlassTabScaffold extends StatelessWidget {
             ),
             child: body,
           ),
+          _fade(pal),
           Positioned(
             left: 0,
             right: 0,
@@ -385,6 +386,7 @@ class GlassTabScaffold extends StatelessWidget {
           ),
           child: body,
         ),
+        _fade(pal),
         Positioned(
           left: 20,
           right: 20,
@@ -407,6 +409,36 @@ class GlassTabScaffold extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// Hides text that would peek out under the bar, in the color the waves have
+  /// there
+  Widget _fade(Palette pal) {
+    var color = pal.skyBottom;
+    for (var i = 0; i < 3; i++) {
+      color = Color.alphaBlend(
+        pal.wave.withValues(alpha: pal.dark ? .09 : .13),
+        color,
+      );
+    }
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 56,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [color.withValues(alpha: 0), color],
+              stops: const [0, .65],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
